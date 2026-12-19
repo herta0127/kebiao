@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的课表 · 2026-2027-1</title>
+<style>
+:root{
+  --bg:#faf8f4;
+  --surface:#ffffff;
+  --ink:#1c1a17;
+  --ink-2:#4a463f;
+  --ink-3:#8a8478;
+  --line:#e4dfd5;
+  --line-soft:#efeae1;
+  --high-bg:#e7f0ea; --high-ink:#1d4b38; --high-dot:#2c7a58;
+  --mid-bg:#f6eee0;  --mid-ink:#6a4b1c;  --mid-dot:#a8762c;
+  --low-bg:#eef0f1;  --low-ink:#454f56;  --low-dot:#71808a;
+  --warn:#8c3a2b;
+  --radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei",-apple-system,sans-serif;
+  font-size:14px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1360px;margin:0 auto;padding:32px 28px 56px}
+
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+h1{
+  font-family:"Songti SC","Source Han Serif SC",Georgia,serif;
+  font-size:34px;font-weight:600;margin:0 0 6px;letter-spacing:.01em;
+}
+.sub{color:var(--ink-2);font-size:13.5px}
+.sub b{color:var(--ink);font-weight:600}
+
+/* ---------- stat strip ---------- */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.stat{background:var(--surface);padding:16px 18px}
+.stat .k{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-bottom:4px}
+.stat .v{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.stat .v small{font-size:12.5px;font-weight:500;color:var(--ink-2);margin-left:4px}
+.stat.urgent .v{color:var(--warn)}
+
+/* ---------- week bar ---------- */
+.weekbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.wbtn{
+  width:30px;height:30px;border:1px solid var(--line);background:var(--surface);
+  border-radius:var(--radius);cursor:pointer;color:var(--ink-2);font-size:15px;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s;
+}
+.wbtn:hover{background:#f2eee7;border-color:#d5cfc2}
+.wbtn:disabled{opacity:.35;cursor:default}
+.wlabel{font-size:15px;font-weight:600}
+.wlabel span{font-weight:400;color:var(--ink-2);font-size:12.5px;margin-left:8px}
+.wjump{margin-left:auto;font-size:12px;color:var(--ink-3);display:flex;gap:14px;align-items:center}
+.wjump button{background:none;border:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:12px;padding:0;font-family:inherit}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:26px;align-items:start}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- timetable ---------- */
+.grid{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.grow{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr))}
+.ghead{background:#f4f1ea;border-bottom:1px solid var(--line)}
+.ghead > div{padding:9px 8px;font-size:12px;font-weight:600;color:var(--ink-2);text-align:center;border-left:1px solid var(--line-soft)}
+.ghead > div:first-child{border-left:none;text-align:left;padding-left:12px;color:var(--ink-3);font-weight:500}
+.ghead > div.today{background:#eee7d9;color:var(--ink)}
+.trow{border-top:1px solid var(--line-soft)}
+.trow:first-of-type{border-top:none}
+.tlab{padding:10px 8px 10px 12px;border-right:1px solid var(--line-soft);background:#fcfaf6}
+.tlab b{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tlab span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.cell{padding:4px;border-left:1px solid var(--line-soft);min-height:56px;display:flex;flex-direction:column;gap:4px}
+.cell.today{background:#fdfbf6}
+
+.cc{border-radius:4px;padding:6px 7px 7px;text-decoration:none;display:block;border:1px solid transparent}
+.cc .nm{font-size:12px;font-weight:600;line-height:1.35;display:block;margin-bottom:3px;letter-spacing:-.01em;text-wrap:pretty}
+.cc .nm.long{font-size:10.8px}
+.cc .nm.xlong{font-size:10px;line-height:1.3}
+.cc .tm{font-size:10.5px;opacity:.8;display:block;font-variant-numeric:tabular-nums}
+.cc .loc{font-size:10.5px;opacity:.72;display:block;margin-top:2px}
+.cc.high{background:var(--high-bg);color:var(--high-ink);border-color:#cfe0d6}
+.cc.mid{background:var(--mid-bg);color:var(--mid-ink);border-color:#ecdfc9}
+.cc.low{background:var(--low-bg);color:var(--low-ink);border-color:#dfe3e6}
+.cc .nm::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1.5px}
+.cc.high .nm::before{background:var(--high-dot)}
+.cc.mid .nm::before{background:var(--mid-dot)}
+.cc.low .nm::before{background:var(--low-dot)}
+.cc.is-now{outline:1.5px solid var(--ink);outline-offset:1px}
+.cc.is-next{outline:1.5px dashed var(--ink-3);outline-offset:1px}
+.empty-note{grid-column:1/-1;padding:22px;text-align:center;color:var(--ink-3);font-size:13px}
+
+/* ---------- aside ---------- */
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px}
+.card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 11px;font-weight:600}
+.ev{display:flex;gap:11px;align-items:flex-start}
+.ev .days{font-size:26px;font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--warn);font-variant-numeric:tabular-nums}
+.ev .days small{font-size:11px;font-weight:500;color:var(--ink-3);display:block;margin-top:3px;letter-spacing:0}
+.ev .body{font-size:12.5px;color:var(--ink-2);min-width:0}
+.ev .body b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px;font-weight:600}
+.ev .body em{font-style:normal;color:var(--ink-3);font-size:11.5px;display:block;margin-top:4px;line-height:1.5}
+.plist{list-style:none;margin:0;padding:0;font-size:12.5px}
+.plist li{display:flex;gap:8px;padding:3px 0;color:var(--ink-2)}
+.plist li i{width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none}
+.plist li.high i{background:var(--high-dot)} .plist li.mid i{background:var(--mid-dot)} .plist li.low i{background:var(--low-dot)}
+.plist li b{font-weight:500;color:var(--ink)}
+.ntl{list-style:none;margin:0;padding:0;font-size:12px;color:var(--ink-2);line-height:1.75}
+.ntl li{display:flex;justify-content:space-between;gap:10px}
+.ntl li span{color:var(--ink-3);font-size:11px;white-space:nowrap}
+.rule{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0}
+.rule b{color:var(--ink-2);font-weight:500}
+
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.mobile{display:none}
+.mday{margin-bottom:14px}
+@media (max-width:760px){
+  .wrap{padding:20px 14px 40px}
+  h1{font-size:26px}
+  .strip{grid-template-columns:1fr}
+  .grid{display:none}
+  .mobile{display:block}
+  .legend{display:none}
+  .layout{gap:18px}
+}
+.mday h3{font-size:13px;margin:0 0 7px;color:var(--ink-2);font-weight:600;display:flex;justify-content:space-between}
+.mday h3 span{color:var(--ink-3);font-weight:400;font-size:11.5px}
+.mday .cc{margin-bottom:5px}
+
+/* ---------- 事件块（考试/讲座/DDL） ---------- */
+.cc.ev{background:#f8e2dc;color:#6d2418;border-color:#e6c3b8;cursor:pointer}
+.cc.ev:hover{filter:brightness(.98)}
+.cc.ev .nm::before{background:var(--warn);box-shadow:0 0 0 2px #f8e2dc}
+.cc.ev .nm{font-size:11.5px;font-weight:700}
+.cc.ev .tm{font-size:10px;opacity:.9;font-weight:500}
+.cc.ev .span{margin-left:5px;font-size:9.5px;padding:0 4px;border-radius:6px;background:#eccfc6;color:#6d2418}
+
+/* ---------- 可点击课程 ---------- */
+.cc{cursor:pointer;transition:filter .12s,transform .12s}
+.cc:hover{filter:brightness(.97)}
+.cc:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.cc .more{display:inline-block;margin-left:4px;font-size:9.5px;opacity:.55;vertical-align:1px}
+
+/* ---------- 抽屉 ---------- */
+.scrim{position:fixed;inset:0;background:rgba(28,26,23,.26);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(470px,94vw);background:var(--surface);border-left:1px solid var(--line);
+  transform:translateX(103%);transition:transform .24s cubic-bezier(.32,.72,.28,1);z-index:50;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:17px;font-weight:600;line-height:1.4;flex:1;font-family:"Songti SC","Source Han Serif SC",Georgia,serif}
+.dh .sub2{display:block;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:11.5px;color:var(--ink-3);font-weight:400;margin-top:3px}
+.dx{border:1px solid var(--line);background:var(--surface);width:28px;height:28px;border-radius:var(--radius);cursor:pointer;color:var(--ink-2);font-size:15px;line-height:1;flex:none}
+.dx:hover{background:#f2eee7}
+.db{overflow-y:auto;overflow-x:hidden;padding:16px 20px 40px;flex:1;min-width:0}
+.mat,.ms,.mt b{overflow-wrap:anywhere}
+@media (max-width:520px){
+  .kv{grid-template-columns:1fr}
+  .db{padding:14px 14px 32px}
+  .dh{padding:14px 14px 12px}
+  .drawer{width:100vw;border-left:none}
+  .mat{padding:11px 11px}
+  .mt b{font-size:12.5px}
+  .qi .q{min-width:78px}
+}
+
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.kv > div{background:var(--surface);padding:8px 11px}
+.kv span{display:block;font-size:10.5px;color:var(--ink-3);margin-bottom:2px}
+.kv b{font-size:12.5px;font-weight:500}
+.kv .wide{grid-column:1/-1}
+
+.sec{margin-top:18px}
+.sec h3{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 9px;font-weight:600}
+.sec h3 em{font-style:normal;color:var(--ink-3);letter-spacing:0;text-transform:none;font-size:11px;margin-left:6px}
+
+/* ---------- 资料卡 ---------- */
+.mat{border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;margin-bottom:10px;background:#fdfcf9}
+.mt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:5px}
+.mt b{font-size:13px;font-weight:600;line-height:1.4}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tags span{font-size:10px;padding:1px 6px;border-radius:9px;background:#eee9df;color:var(--ink-2);white-space:nowrap}
+.ms{margin:0 0 8px;font-size:11.5px;color:var(--ink-2);line-height:1.6}
+details{margin-top:6px}
+summary{cursor:pointer;font-size:12px;color:var(--ink-2);padding:5px 0;list-style:none;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";font-size:9px;color:var(--ink-3);transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+summary:hover{color:var(--ink)}
+.dpoints ol{margin:6px 0 2px;padding-left:18px;font-size:12px;color:var(--ink-2);line-height:1.7}
+.dpoints li{margin-bottom:3px}
+.mfile{display:inline-block;margin-top:8px;font-size:11.5px;color:#1d4b38;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 自测：答案模糊，点一下才看清 ---------- */
+.qgrid{display:grid;grid-template-columns:1fr;gap:0;margin-top:6px;border-top:1px solid var(--line-soft)}
+.qi{display:flex;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line-soft);font-size:12px;cursor:pointer;align-items:baseline;min-width:0}
+.qi .q{font-weight:600;min-width:96px;flex:none;color:var(--ink)}
+.qi .phon{color:var(--ink-3);font-size:10.5px;min-width:0;flex:none;display:none}
+.qi .a{color:var(--ink-2);filter:blur(4px);transition:filter .16s;user-select:none;line-height:1.5;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.qi.on .a{filter:none;user-select:text}
+.qi:hover .a{filter:blur(2.4px)}
+.qi.on:hover .a{filter:none}
+.qi .unit{font-size:9.5px;color:var(--ink-3);margin-left:auto;flex:none}
+.qi.long{display:block}
+.qi.long .q{margin-bottom:3px}
+.qi.long .a em{font-style:normal;color:var(--ink-3);display:block;margin-top:4px;padding-left:0}
+.qhint{font-size:10.5px;color:var(--ink-3);margin:8px 0 0}
+.qbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.qbar button{font-size:11px;padding:3px 9px;border:1px solid var(--line);background:var(--surface);border-radius:20px;cursor:pointer;color:var(--ink-2);font-family:inherit}
+.qbar button:hover{background:#f2eee7}
+
+/* ---------- 侧栏资料库 ---------- */
+.libitem{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:12.5px;cursor:pointer;color:var(--ink-2);border-bottom:1px solid var(--line-soft)}
+.libitem:last-child{border-bottom:none}
+.libitem:hover{color:var(--ink)}
+.libitem b{font-weight:500;color:var(--ink)}
+.libitem span{color:var(--ink-3);font-size:11px;white-space:nowrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink-2);font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">2026-2027 · 第 1 学期 · 北京科技大学</div>
+    <h1>我的课表</h1>
+    <div class="sub">学期起始 <b id="w1"></b>（第 1 周周一）　·　共 <b id="total"></b> 门课程</div>
+  </header>
+
+  <section class="strip">
+    <div class="stat" id="stat-cet">
+      <span class="k">距英语四级考试</span>
+      <span class="v" id="cet-v">—</span>
+    </div>
+    <div class="stat">
+      <span class="k">本周课程</span>
+      <span class="v" id="cnt-v">—</span>
+    </div>
+    <div class="stat">
+      <span class="k">接下来</span>
+      <span class="v" id="next-v">—</span>
+    </div>
+  </section>
+
+  <div class="weekbar">
+    <button class="wbtn" id="prev" aria-label="上一周">←</button>
+    <div class="wlabel" id="wlabel">—</div>
+    <button class="wbtn" id="next" aria-label="下一周">→</button>
+    <div class="wjump">
+      <div class="legend">
+        <span><i style="background:var(--high-dot)"></i>重点</span>
+        <span><i style="background:var(--mid-dot)"></i>次重点</span>
+        <span><i style="background:var(--low-dot)"></i>一般</span>
+      </div>
+      <button id="jump">回到本周</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="grid" id="grid"></div>
+      <div class="mobile" id="mobile"></div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>关键事项</h2>
+        <div id="events"></div>
+      </div>
+      <div class="card">
+        <h2>课程资料</h2>
+        <div class="chips" id="chips"></div>
+        <div id="matlist"></div>
+      </div>
+      <div class="card">
+        <h2>课程优先级</h2>
+        <ul class="plist" id="prio"></ul>
+      </div>
+      <div class="card">
+        <h2>不排固定时间的课</h2>
+        <ul class="ntl" id="notime"></ul>
+      </div>
+      <div class="card">
+        <h2>提醒规则</h2>
+        <p class="rule" id="rule"></p>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span id="gen"></span>
+    <span>电脑关机 / 合盖待机时，提醒发不出去</span>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dh">
+    <h2 id="drawer-title"></h2>
+    <button class="dx" id="drawer-close" aria-label="关闭">×</button>
+  </div>
+  <div class="db" id="drawer-body"></div>
+</div>
+
+<script>
+const DATA = {"meta": {"semester": "2026-2027-1", "week1_monday": "2026-09-14", "week1_monday_note": "第1周周一=2026-09-14（学生 2026-12-09 确认「本周是13周」，与教务期末考试安排「17周周一=2027-01-04」互相印证）。旧值 2026-09-07 已废弃。", "timezone": "Asia/Shanghai", "remind_before_min": 20, "remind_window_min": 10, "class_end_agenda_window_min": 10, "end_agenda_mode": "rest", "day_start": "06:00", "day_end": "23:00", "catchup_max_min": 60, "pending_daily_time": null, "setup_complete": true, "source": "学生课表 (1).xlsx", "imported_at": "2026-12-06 23:30", "dorm_power_outage": "周日至周四 23:30 - 次日 06:00 断电；周五、周六晚不断电"}, "periods": {"第1-2节": ["08:00", "09:35"], "第3-4节": ["09:55", "11:30"], "第5-6节": ["13:30", "15:05"], "第7-8节": ["15:20", "16:55"], "第9-10节": ["17:10", "18:45"], "第11-12节": ["19:30", "21:05"], "第13节": ["21:10", "21:55"]}, "priority": {"high": ["微积分AI", "无机化学B", "基础外语I"], "mid": ["形势与政策1", "习近平新时代中国特色社会主义思想概论", "军事理论"], "low": ["生态文明建设与环境保护", "中外文化遗产赏析", "人工智能通识A", "体育I", "大学生职业发展与就业指导I", "大学生心理健康I"]}, "weekly": {"1": [{"name": "微积分AI", "teacher": "傅双双", "weeks": "2-16", "periods": "第1-2节", "start": "08:00", "end": "09:35", "location": "【校本部】教学楼301", "priority": "high"}, {"name": "生态文明建设与环境保护", "teacher": "林海", "weeks": "2-8", "periods": "第9-10节", "start": "17:10", "end": "18:45", "location": "【校本部】教学楼102", "priority": "low"}, {"name": "中外文化遗产赏析", "teacher": "王雨晨", "weeks": "1-16", "periods": "第11-12节", "start": "19:30", "end": "21:05", "location": "【校本部】逸夫楼303", "priority": "low"}], "2": [{"name": "无机化学B", "teacher": "原小涛", "weeks": "2,3,5-16", "periods": "第3-4节", "start": "09:55", "end": "11:30", "location": "【校本部】逸夫楼104", "priority": "high"}, {"name": "形势与政策1", "teacher": "邹玉", "weeks": "13-16", "periods": "第7-8节", "start": "15:20", "end": "16:55", "location": "【-】逸夫楼202", "priority": "mid", "assessment": {"平时成绩": "40%（作业 + 考勤与表现）", "期末成绩": "60%", "期末考核": "开卷考试"}, "credits": 0.5, "hours": 8, "course_type": "公共必修课"}, {"name": "习近平新时代中国特色社会主义思想概论", "teacher": "游楠", "weeks": "2-5,7-16", "periods": "第9-10节", "start": "17:10", "end": "18:45", "location": "【校本部】教学楼401", "priority": "mid"}, {"name": "习近平新时代中国特色社会主义思想概论", "teacher": "赵静", "weeks": "6", "periods": "第9-10节", "start": "17:10", "end": "18:45", "location": "【校本部】教学楼401", "priority": "mid"}], "3": [{"name": "微积分AI", "teacher": "傅双双", "weeks": "2-8,10-16", "periods": "第1-2节", "start": "08:00", "end": "09:35", "location": "【校本部】教学楼301", "priority": "high"}, {"name": "微积分AI", "teacher": "刘会央", "weeks": "9", "periods": "第1-2节", "start": "08:00", "end": "09:35", "location": "【校本部】教学楼301", "priority": "high"}, {"name": "人工智能通识A", "teacher": "陈诚", "weeks": "9-16", "periods": "第5-6节", "start": "13:30", "end": "15:05", "location": "【校本部】逸夫楼707", "priority": "low"}, {"name": "人工智能通识A", "teacher": "陈诚", "weeks": "9-16", "periods": "第7-8节", "start": "15:20", "end": "16:55", "location": "【校本部】逸夫楼901(T)", "priority": "low"}, {"name": "体育I", "teacher": "姜宏", "weeks": "1-16", "periods": "18:00-19:00（非标准时段）", "start": "18:00", "end": "19:00", "location": "【校本部】主席台下", "note": "原排周一第3-4节，已按要求移至周三 18:00-19:00", "priority": "low"}], "4": [{"name": "基础外语I", "teacher": "李金玉", "weeks": "1-16", "periods": "第3-4节", "start": "09:55", "end": "11:30", "location": "【校本部】教学楼305", "priority": "high"}, {"name": "大学生职业发展与就业指导I", "teacher": "杨乾振", "weeks": "11", "periods": "第11-12节", "start": "19:30", "end": "21:05", "location": "【校本部】逸夫楼107", "priority": "low"}], "5": [{"name": "微积分AI", "teacher": "傅双双", "weeks": "2-8,10-16", "periods": "第1-2节", "start": "08:00", "end": "09:35", "location": "【校本部】教学楼301", "priority": "high"}, {"name": "微积分AI", "teacher": "刘会央", "weeks": "9", "periods": "第1-2节", "start": "08:00", "end": "09:35", "location": "【校本部】教学楼301", "priority": "high"}, {"name": "无机化学B", "teacher": "原小涛", "weeks": "2-16", "periods": "第3-4节", "start": "09:55", "end": "11:30", "location": "【校本部】逸夫楼104", "priority": "high"}, {"name": "大学生职业发展与就业指导I", "teacher": "杨乾振", "weeks": "9-11", "periods": "第5-6节", "start": "13:30", "end": "15:05", "location": "【校本部】逸夫楼207", "priority": "low"}, {"name": "军事理论", "teacher": "王蒙", "weeks": "2-16", "periods": "第7-8节", "start": "15:20", "end": "16:55", "location": "【校本部】逸夫楼507", "priority": "mid"}, {"name": "大学生心理健康I", "teacher": "唐敬", "weeks": "9-12", "periods": "第9-10节", "start": "17:10", "end": "18:45", "location": "【校本部】逸夫楼604", "priority": "low"}], "6": [], "7": []}, "events": [{"date": "2026-12-11", "name": "四六级红外试音（调耳机）", "start": "12:00", "end": "18:00", "location": "逸夫楼 / 教学楼 / 外语楼（耳机检修：逸夫楼500）", "note": "红外耳机调到 IR1/2/3，现场不提供电池，务必自备；耳机有问题此时去逸夫楼500检修或新购"}, {"date": "2026-12-12", "name": "英语四级考试（CET-4）", "start": "09:00", "end": "11:20", "location": "待确认（以准考证为准）：逸夫楼=需自备红外耳机，教学楼=教室广播无需耳机", "remind_days_before": [3, 1], "remind_on_day_at": "07:30", "note": "报到 8:00（四级上午，9:00 开考）；带纸质准考证+身份证（或学生证），缺一不可；禁带手机/智能手表/无线耳机/纸质资料，尽量别戴金属物品；逸夫楼考场需自备红外接收耳机+电池（现场不提供电池）；装透明文件袋"}, {"date": "2026-12-14", "name": "新生成长对话课（第二次）", "start": "13:00", "location": "科技楼914", "note": "群通知：@所有人 按时到场；第二次课，第一次未记录", "remind_days_before": [1], "remind_on_day_at": "07:00", "source": "年级/班级群通知（2026-12-09 转达）"}, {"date": "2026-12-16", "name": "索思年会【预报名】问卷截止 13:30", "start": "13:30", "location": "线上问卷 https://v.wjx.cn/vm/PvlDfnV.aspx", "note": "预报名：收集想法（想吃的/想玩的/是否有意愿表演节目）；后续还会发最终确认问卷", "remind_days_before": [1], "remind_on_day_at": "07:00", "source": "索思科技协会群通知（2026-12-14）"}, {"date": "2026-12-17", "name": "讲座：依恋 VS 独立｜大学生亲子关系与心理成长", "start": "19:30", "end": "21:00", "location": "北京科技大学机电楼106", "note": "主讲 张宏宇（北京工商大学心理素质教育中心主任）；到场可获到梦空间积分+创新学分；报名：到梦空间活动码 17447981；名额有限", "remind_days_before": [1], "remind_on_day_at": "07:00", "source": "北京科技大学心理中心 / 阳光心理协会 通知（2026-12-14）"}, {"date": "2026-12-27", "name": "索思科技协会 2026 年会", "start": "18:00", "location": "待定（大概率机电楼）", "note": "晚上举行，具体时间未定；18:00 是按「晚会」暂定的占位，确定后改", "remind_days_before": [1], "remind_on_day_at": "07:00", "source": "索思科技协会群通知（2026-12-14）"}, {"date": "2026-12-29", "name": "形势与政策1 开卷期末考试", "start": "15:20", "end": "16:55", "location": "逸夫楼202（按课内时间推定，以老师通知为准）", "remind_days_before": [3, 1], "remind_on_day_at": "07:30", "note": "开卷：自带整理好的资料；平时 40% 含考勤。第16周=开课第4周（周次基准 2026-09-14）"}, {"date": "2026-12-31", "name": "军理期末作业 截止 17:00", "start": "17:00", "location": "电子版发 junshike@ustb.edu.cn（班长打包）/ 纸质版交 7斋学生活动中心209 军事教研室", "note": "1500字以上；标题黑体三号居中、正文宋体小四1.5倍行距；命名「期末作业-班级-学号-姓名」；占课程总成绩10%；逾期按缺交处理", "remind_days_before": [3, 1], "remind_on_day_at": "07:00", "source": "军事理论教研室通知（2026-12-10）"}, {"date": "2027-01-04", "name": "基础外语I 期末考试", "start": "08:30", "end": "10:30", "location": "逸夫楼602", "note": "第17周 周一", "remind_days_before": [3, 1], "remind_on_day_at": "07:00", "source": "教务系统期末考试安排截图（2026-12-09）"}, {"date": "2027-01-08", "name": "人工智能通识A 期末考试（机房）", "start": "08:00", "end": "21:05", "location": "机房考试，场地未公布（原文为 null）", "note": "第17周 周五；时间为 08:00-21:05 的机考窗口，不是连续 13 小时", "remind_days_before": [3, 1], "remind_on_day_at": "07:00", "source": "教务系统期末考试安排截图（2026-12-09）"}, {"date": "2027-01-11", "name": "军事理论 期末考试", "start": "16:00", "end": "18:00", "location": "逸夫楼302", "note": "第18周 周一", "remind_days_before": [3, 1], "remind_on_day_at": "07:00", "source": "教务系统期末考试安排截图（2026-12-09）"}, {"date": "2027-01-13", "name": "微积分AI 期末考试", "start": "08:30", "end": "10:30", "location": "逸夫楼602", "note": "第18周 周三", "remind_days_before": [3, 1], "remind_on_day_at": "07:00", "source": "教务系统期末考试安排截图（2026-12-09）"}, {"date": "2027-01-15", "name": "无机化学B 期末考试", "start": "08:30", "end": "10:30", "location": "逸夫楼205", "note": "第18周 周五", "remind_days_before": [3, 1], "remind_on_day_at": "07:00", "source": "教务系统期末考试安排截图（2026-12-09）"}], "overrides": [{"date": "2026-12-29", "type": "cancel", "match": "形势与政策1", "reason": "当天同一时段是期末考试，取消常规课条目，避免重复提醒"}], "pending": [], "no_time_courses": ["大学生公共安全教育 1-16理论", "大学生心理健康I 1-4实验", "基础外语I 1-16理论", "军事理论 1,2实验", "军训", "劳动教育与志愿服务 1-16理论", "劳动教育与志愿服务 1-16实验", "体育I 1-16理论", "无机化学实验C 3-12双,14-16实验", "习近平新时代中国特色社会主义思想概论 1-8理论"], "course_info": [{"name": "形势与政策1", "teacher": "邹玉", "hours": 8, "credits": 0.5, "type": "公共必修课", "assessment": {"平时成绩": "40%（作业 + 考勤与表现）", "期末成绩": "60%", "期末考核": "开卷考试"}, "source": "课堂 PPT 投影（2026-12-08 15:24 拍摄）", "exam_date": "2026-12-29（第16周周二，按课内时间推定）", "note": "平时成绩含考勤，缺课直接扣分；期末开卷，需自带整理好的资料", "exam_week": "开课第4周 = 第16周", "exam_note": "开卷；具体日期/教室待老师确认"}]};
+const MAT = {"version": 2, "updated": "2026-12-19", "courses": {"基础外语I": [{"id": "wordlist-0", "title": "通用学术英语 期中词汇复习（Unit 1–3）", "file": "资料/基础外语I/通用学术英语期中考试词汇复习资源-2026版(1).docx", "added": "2026-12-07", "tags": ["期中", "词汇"], "kind": "wordlist", "summary": "期中考试词汇表，3 个 Unit 各 15 词、共 45 词，每词含音标、词性、释义、例句与译文。", "points": ["覆盖 Unit 1 / Unit 2 / Unit 3，共 45 个词，全部为学术英语高频词。", "都是阅读题里容易「认识但说不准意思」的那一类，释义比拼写更重要。", "用法提示：例句都是学术/社会话题长句，可以直接套进作文。", "自测建议：先遮住释义过一遍，第二遍只看 45 个词的英文例句，回想中文。"], "items": [{"q": "facilitate", "a": "v. to make an action or a process possible or easier  促进；促使；使便利", "phon": "fa∙cili∙tate /fəˈsɪlɪteɪt/", "unit": "Unit 1"}, {"q": "explicit", "a": "adj. clear and easy to understand  清楚明白的；易于理解的", "phon": "ex∙pli∙cit /ɪkˈsplɪsɪt/", "unit": "Unit 1"}, {"q": "ubiquitous", "a": "adj. 似乎无所不在的；十分普遍的", "phon": "ubiquitous /juːˈbɪkwɪtəs/", "unit": "Unit 1"}, {"q": "previous", "a": "adj. happening or existing before the event or object that you are talking about 先前的；以往的", "phon": "pre∙vi∙ous  /ˈpriːviəs/", "unit": "Unit 1"}, {"q": "deficient", "a": "adj. not good enough 有缺点的；有缺陷的", "phon": "de∙fi∙cient /dɪˈfɪʃnt/", "unit": "Unit 1"}, {"q": "perspective", "a": "n. a particular attitude towards sth; a way of thinking about sth 态度；观点；思考方法", "phon": "per∙spec∙tive /pəˈspektɪv/", "unit": "Unit 1"}, {"q": "distinguish", "a": "v. 区分；辨别；识别", "phon": "distinguish /dɪˈstɪŋɡwɪʃ/", "unit": "Unit 1"}, {"q": "crucial", "a": "adj. extremely important, because it will affect other things 至关重要的；关键性的", "phon": "cru∙cial  /ˈkruːʃl/", "unit": "Unit 1"}, {"q": "utilize", "a": "v. to use sth, especially for a practical purpose 使用；利用；运用；应用", "phon": "util∙ize /ˈjuːtəlaɪz/", "unit": "Unit 1"}, {"q": "acquire", "a": "v. to gain sth by your own efforts, ability or behaviour （通过努力、能力、行为表现）获得，得到", "phon": "ac∙quire  /əˈkwaɪə(r)/", "unit": "Unit 1"}, {"q": "enhance", "a": "v.  to increase or further improve the good quality, value or status of sb/ sth  提高；增强；增进", "phon": "en∙hance /ɪnˈhɑːns /", "unit": "Unit 1"}, {"q": "discrepancy", "a": "n. a difference between ten or more things that should be the same 差异；不符合；不一致", "phon": "dis∙crep∙ancy /dɪsˈkrepənsi/", "unit": "Unit 1"}, {"q": "prior", "a": "adj. happening or existing before sth else or before a particular time 先前的；较早的；在前的", "phon": "prior  /ˈpraɪə(r)/", "unit": "Unit 1"}, {"q": "device", "a": "n. an object or a piece of equipment that has been designed to do a particular job  装置；仪器；器具；设备", "phon": "de∙vice  /dɪˈvaɪs/", "unit": "Unit 1"}, {"q": "collaborative", "a": "adj. involving, or done by, several people or groups of people working together 合作的；协作的；协力的", "phon": "col∙lab∙ora∙tive /kəˈlæbərətɪv/", "unit": "Unit 1"}, {"q": "assessment", "a": "n. the act of judging or forming an opinion about sb/ sth 评定；核定；判定", "phon": "as∙sess∙ment /əˈsesmənt/", "unit": "Unit 2"}, {"q": "emerge", "a": "v. to start to exist; to appear or become known 露头；显现；显露", "phon": "emerge  /iˈmɜːdʒ/", "unit": "Unit 2"}, {"q": "depict", "a": "v. to describe sth in words, or give an impression of sth in words or with a picture 描写；描述；刻画", "phon": "de∙pict /dɪˈpɪkt/", "unit": "Unit 2"}, {"q": "synthesize", "a": "v. to combine separate ideas, beliefs, styles, etc. 综合", "phon": "syn∙the∙size /ˈsɪnθəsaɪz/", "unit": "Unit 2"}, {"q": "organism", "a": "n. a living thing, especially six that is extremely small 有机体；生物；（尤指）微生物", "phon": "or∙gan∙ism /ˈɔːgənɪzəm/", "unit": "Unit 2"}, {"q": "alternative", "a": "adj. that can be used instead of sth else 可供替代的", "phon": "al∙ter∙na∙tive  /ɔːlˈtɜːnətɪv/", "unit": "Unit 2"}, {"q": "habitat", "a": "n. （动植物的）生活环境，栖息地", "phon": "habitat /ˈhæbɪtæt/", "unit": "Unit 2"}, {"q": "preliminary", "a": "adj. 初步的，预备的", "phon": "pre∙lim∙in∙ary /prɪˈlɪmɪnəri /", "unit": "Unit 2"}, {"q": "coordinate", "a": "v. organize the different parts of an activity and the people involved in it so that it works well 使协调；使相配合", "phon": "co∙ord∙in∙ate/kəʊˈɔːdɪneɪt/", "unit": "Unit 2"}, {"q": "comparable", "a": "adj.similar to sb/ sth else and able to be compared 类似的；可比较的", "phon": "com∙par∙able /ˈkɒmpərəbl/", "unit": "Unit 2"}, {"q": "respectively", "a": "adv.in the same order as the people or things already mentioned 分别；各自；顺序为；依次为", "phon": "re∙spect∙ive∙ly /rɪˈspektɪvli/", "unit": "Unit 2"}, {"q": "predator", "a": "n.  a person or an organization that uses weaker people for their own advantage 实行弱肉强食的人（或机构）；剥削者；掠夺者", "phon": "preda∙tor /ˈpredətə(r)/", "unit": "Unit 2"}, {"q": "temporal", "a": "adj.  connected with or limited by time 时间的，暂时的", "phon": "tem∙poral /ˈtempərəl/", "unit": "Unit 2"}, {"q": "constitute", "a": "v. 组成；构成", "phon": "constitute /ˈkɒnstɪtjuːt/", "unit": "Unit 2"}, {"q": "novelty", "a": "n.  the quality of being new, different and interesting 新奇；新颖；新鲜", "phon": "nov∙elty /ˈnɒvlti/", "unit": "Unit 2"}, {"q": "harmony", "a": "n. a state of peaceful existence and agreement 融洽；和睦", "phon": "har∙mony /ˈhɑːməni/", "unit": "Unit 3"}, {"q": "distinction", "a": "n. 差别；区别；对比", "phon": "distinction /dɪˈstɪŋkʃn/", "unit": "Unit 3"}, {"q": "designate", "a": "v. to choose or name sb for a particular job or position 选定，指派，委任（某人任某职）", "phon": "des∙ig∙nate/ˈdezɪgneɪt/", "unit": "Unit 3"}, {"q": "security", "a": "n. the activities involved in protecting a country, building or person against attack, danger, etc. 保护措施；安全工作", "phon": "se∙cur∙ity /sɪˈkjʊərəti/", "unit": "Unit 3"}, {"q": "considerable", "a": "adj. (formal) great in amount, size, importance, etc. 相当多（或大、重要等）的", "phon": "con∙sid∙er∙able  /kənˈsɪdərəbl/", "unit": "Unit 3"}, {"q": "characterize", "a": "v.  to give sth its typical or most noticeable qualities or features 使…具有特点（或最引人注目的特征）", "phon": "char∙ac∙ter∙ize /ˈkærəktəraɪz/", "unit": "Unit 3"}, {"q": "tendency", "a": "n. if sb/ sth has a particular tendency, they are likely to behave or act in a particular way倾向；偏好；性情", "phon": "ten∙dency  /ˈtendənsi/", "unit": "Unit 3"}, {"q": "assembly", "a": "n. the process of putting together the parts of sth such as a vehicle or piece of furniture 装配；组装；总成", "phon": "as∙sem∙bly /əˈsembli/", "unit": "Unit 3"}, {"q": "precisely", "a": "adv. exactly 准确地；恰好地", "phon": "pre∙cise∙ly  /prɪˈsaɪsli/", "unit": "Unit 3"}, {"q": "supervisor", "a": "n. a person who supervises sb/ sth 监督人；指导者；主管人", "phon": "super∙visor /ˈsuːpəvaɪzə(r); ˈsjuː-/", "unit": "Unit 3"}, {"q": "conflict", "a": "n. a situation in which people, groups or countries are involved in a serious disagreement or argument 冲突；争执；争论", "phon": "con∙flict /ˈkɒnflɪkt; NAmE ˈkɑːn-/", "unit": "Unit 3"}, {"q": "specific", "a": "adj. connected with one particular thing only 特定的", "phon": "spe∙cif∙ic  /spəˈsɪfɪk/", "unit": "Unit 3"}, {"q": "relevant", "a": "adj. closely connected with the subject you are discussing or the situation you are thinking about 紧密相关的；切题的", "phon": "rele∙vant  /ˈreləvənt/", "unit": "Unit 3"}, {"q": "identify", "a": "v. to find or discover sb/ sth 找到；发现", "phon": "iden∙tify  /aɪˈdentɪfaɪ/", "unit": "Unit 3"}, {"q": "propose", "a": "v. 提供（解释）；提议；建议", "phon": "propose /prəˈpəʊz/", "unit": "Unit 3"}]}, {"id": "translation-1", "title": "《基础外语I》期中翻译资源（10 段）", "file": "资料/基础外语I/2026-2027-1 《基础外语I》期中考试翻译资源-1028(1).docx", "added": "2026-12-07", "tags": ["期中", "翻译"], "kind": "translation", "summary": "10 段中译英段落练习，均附官方参考译文，题材集中在中国文化与社会生活。", "points": ["10 段中译英，全部附官方参考译文，可对照改自己的版本。", "题材集中在香文化、共享厨房、无障碍设施、数字文化档案这类「中国话题 + 现代化」的套路，每年题型基本不变。", "共同句式：\"随着……的发展\" With the development of…；\"不仅……也……\" not only… but also…", "评分通常看：信息点是否齐全 > 语法正确 > 用词地道，漏要点扣分最狠。", "练习顺序：先自己译一遍 → 对照参考译文标出差距 → 只重写第三遍的错句。"], "items": [{"q": "段落翻译1", "cn": "中国香（incense）文化历史悠久。古代人们使用天然香料（natural fragrances）改善生活环境，也将其用于传统仪式。随着时间推移，制香逐渐成为一门独特的技艺。制作香品需要经过选材、加工和调配等步骤，对工匠的经验要求很高。如今，越来越多的年轻人开始关注香文化，尝试亲手制作香品。这些尝试不仅有助于传统技艺的传承，也使人们有机会认识古代中国人的生活方式。", "a": "Chinese incense culture has a long history. In ancient times, people used natural fragrances to improve their living environment and also used them in traditional ceremonies. Over time, incense making gradually developed into a unique skill. Making incense involves several steps, such as selecting materials, processing them and mixing them together, and it requires a great deal of experience on the part of incense makers. Today, more and more young people are becoming interested in incense culture and trying to make incense by hand. These efforts not only help preserve traditional skills but also give people a chance to learn about the way of life in ancient China."}, {"q": "段落翻译2", "cn": "近年来，共享厨房在中国一些城市逐渐出现，为居民提供新的生活服务。这些厨房配备基本烹饪设备，居民可以按需预约使用。共享厨房既能降低做饭成本，也为朋友聚会提供便利。一些社区还在这里举办烹饪课程，鼓励居民交流经验。通过共同准备食物，不同年龄的人有机会相互了解，建立更密切的邻里关系。这一模式也为社区生活带来了新的活力。", "a": "In recent years, shared kitchens have gradually emerged in some Chinese cities, providing new services for local residents. These kitchens are equipped with basic cooking equipment, and residents can book them according to their needs. Shared kitchens can not only reduce cooking costs but also provide convenient places for friends to get together. Some communities also hold cooking classes in these kitchens to encourage residents to share their experiences. By preparing food together, people of different ages have opportunities to understand each other and build closer relationships with their neighbors. This new model has also brought new vitality to community life."}, {"q": "段落翻译3", "cn": "算盘（abacus）是中国古代重要的计算工具，曾广泛用于商业活动。使用算盘时，人们按照一定规则移动算珠（bead），就能完成各种运算。熟练的使用者可以迅速处理复杂的运算。虽然电子设备已逐渐取代算盘，但珠算仍有独特的教育价值。在一些学校，学生通过学习珠算提高注意力和计算能力。近年来，算盘主题展览和实践体验课程吸引了越来越多的年轻人，让他们进一步了解算盘的独特价值。", "a": "The abacus was an important calculating tool in ancient China and was once widely used in business activities. When using an abacus, people move its beads according to certain rules to perform various calculations. Skilled users can deal with complex calculations quickly. Although electronic devices have gradually replaced the abacus, it continues to have unique educational value. In some schools, students learn to use the abacus to improve their concentration and calculation skills. In recent years, abacus exhibitions and hands-on courses have attracted more and more young people, helping them better understand the unique value of the abacus."}, {"q": "段落翻译4", "cn": "随着消费观念的变化，旧物循环利用在中国越来越受到重视。许多城市建立交换平台，鼓励居民把闲置的衣物、书籍和家具转让给有需要的人。一些年轻人也通过网络出售旧物，使物品重新发挥价值。与直接丢弃相比，这种方式既能减少资源浪费，也能节省开支。近年来，部分社区定期举办旧物交换活动，让居民在分享物品时增进交流。这种做法正逐渐成为生活习惯。", "a": "With changes in people’s attitudes toward consumption, the reuse of old items has received increasing attention in China. Many cities have set up exchange platforms to encourage residents to pass on unused clothes, books and furniture to people in need. Some young people also sell second-hand items online, putting these items back to use. Compared with simply throwing things away, this practice can not only reduce the waste of resources but also save money. In recent years, some communities have regularly organized activities where residents exchange old items and communicate with each other. This practice is gradually becoming part of people’s daily lives."}, {"q": "段落翻译5", "cn": "近年来，中国许多城市开始建设小型公共阅读空间，为居民提供便利的阅读服务。这些空间通常位于社区、公园或商业中心，配备图书和舒适的座椅。与大型图书馆相比，它们虽然规模较小，却离居民的日常生活更近。一些阅读空间还定期举办读书分享会和文化讲座，吸引不同年龄的人参加。这些空间不仅丰富了城市文化生活，还鼓励人们养成持续阅读的习惯。", "a": "In recent years, many Chinese cities have begun to build small public reading spaces to provide convenient reading services for residents. These spaces are usually located in communities, parks or shopping centers and are equipped with books and comfortable seats. Compared with large libraries, they are smaller but closer to people’s daily lives. Some reading spaces also regularly hold book discussion sessions and cultural lectures, attracting people of different ages. These spaces not only enrich cultural life in cities but also encourage people to develop the habit of reading regularly."}, {"q": "段落翻译6", "cn": "随着农业技术进步，中国一些地区开始广泛使用智慧温室。这种温室利用传感器收集温度、湿度和光照信息，再通过自动系统调节植物的生长环境。与传统种植方式相比，它能够更合理地利用水和土地资源，并减少人工管理的工作量。农民还可以通过手机查看作物的生长情况，及时采取措施。一些企业把现代技术和传统种植经验结合起来，提高农产品质量。", "a": "With advances in agricultural technology, smart greenhouses have been used widely in some parts of China. These greenhouses use sensors to collect information about temperature, humidity and light levels. They then use automatic systems to control the environment in which plants grow. Compared with traditional farming methods, smart greenhouses can make better use of water and land resources while reducing the amount of manual work required to manage crops. Farmers can also check the growth of their crops through mobile phones and take timely action. Some companies combine modern technology with traditional farming experience to improve the quality of agricultural products."}, {"q": "段落翻译7", "cn": "榫卯（mortise-and-tenon joints）是中国传统木工技艺的重要组成部分，已有数千年历史。这种工艺通过精巧设计，让不同木材部件紧密连接，而不必使用金属钉子。榫卯结构既坚固耐用，又具有独特的艺术美感，因此常见于传统建筑和家具。随着现代制造技术的发展，掌握这门技艺的工匠逐渐减少。近年来，一些设计师将榫卯结构用于现代家具，让更多年轻人认识这一古老技艺。", "a": "Mortise-and-tenon joints are an important part of traditional Chinese woodworking and have a history of thousands of years. This technique uses elaborate designs to fit different wooden components tightly together without metal nails. These structures are not only strong and durable but also have a unique artistic beauty. Therefore, they are commonly used in traditional buildings and furniture. With the development of modern manufacturing technology, the number of craftsmen skilled in this technique has gradually decreased. In recent years, some designers have used these structures in modern furniture, helping more young people learn about this ancient skill."}, {"q": "段落翻译8", "cn": "海洋（marine）科学考察是认识海洋环境的重要方式。近年来，中国利用先进的考察船和水下设备收集海洋数据。通过研究海水温度、海底地形和海洋生物，科学家能更好了解海洋环境的变化。这些成果不仅有助于合理利用海洋资源，也能为应对自然灾害提供信息。与此同时，一些学校开展海洋科普活动，让学生接触科学研究，激发他们探索海洋的兴趣。", "a": "Marine scientific expeditions are an important way to understand the ocean environment. In recent years, China has used advanced research ships and underwater equipment to collect ocean data. By studying seawater temperature, features of the ocean floor and marine life, scientists can better understand changes in the ocean environment. These research results not only help people make better use of marine resources but also provide useful information for dealing with natural disasters. Meanwhile, some schools organize activities about marine science to introduce students to scientific research and develop their interest in exploring the ocean."}, {"q": "段落翻译9", "cn": "近年来，中国越来越重视公共场所的无障碍设施建设，希望为老年人和残障人士提供更便利的生活环境。许多城市在地铁站、医院和公共建筑中增设无障碍通道、电梯和卫生间。一些公共交通工具也配备辅助设备，方便行动不便的乘客出行。部分城市还利用数字技术提供语音导航服务，帮助更多人独立使用公共空间。这些措施体现了对不同群体需求的关注。", "a": "In recent years, China has paid increasing attention to building accessible facilities in public places, hoping to provide a more convenient living environment for older people and people with disabilities. Many cities have added accessible routes, elevators and restrooms in subway stations, hospitals and public buildings. Some forms of public transport are also equipped with assistive equipment to facilitate travel for passengers with mobility difficulties. In addition, some cities use digital technology to provide voice navigation services, helping more people use public spaces independently. These measures show concern for the needs of different groups in society."}, {"q": "段落翻译10", "cn": "随着数字技术的发展，中国越来越多的文化机构开始建立传统文化数字档案（archive）。工作人员利用高清摄影和三维扫描等技术，记录文物与传统工艺的信息。这些数字资料可以长期保存，还能通过互联网向公众开放，让人们在家中欣赏珍贵的文化遗产。数字技术不仅为文化遗产保护提供了新方法，也让更多人有机会接触和学习传统文化。", "a": "With the development of digital technology, more and more cultural institutions in China have begun to create digital archives of traditional culture. Staff members use technologies such as high-resolution photography and 3D scanning to record information about cultural relics and traditional crafts. These digital materials can be stored for a long time and made available to the public through the Internet, allowing people to appreciate valuable cultural heritage at home. Digital technology not only provides new ways to protect cultural heritage but also enables more people to experience and learn about traditional Chinese culture."}]}], "军事理论": [{"title": "军事理论复习提纲（2021.12 版，17 页）", "file": "资料/军事理论/军事理论复习提纲.pdf", "tags": ["提纲", "全五章"], "kind": "notes", "summary": "计通学院 2021 年 12 月整理的章节提纲要，覆盖中国国防、国家安全、军事思想、现代战争、信息化战争五章，含各节名词与要点，是这堆资料里结构最完整的一份。", "points": ["全书结构：第一章中国国防 / 第二章国家安全 / 第三章军事思想 / 第四章现代战争 / 第五章信息化战争（提纲按页对应教材页码）", "国防的基本内容只有两块：国防建设 + 国防斗争；行为主体是国家", "国防类型可以按五套维度切：政策与战略属性（扩张/自卫）、与他国关系（联盟/自主/中立）、战争状态、社会形态、历史时期", "国防法规有十六个门类（提纲 P.12 列表）", "国防动员内容：武装力量（人民武装）、国民经济、人民防空、交通战备、政治动员；全过程含准备、实施、复员"], "items": []}, {"title": "老师划的重点（题型 + 页码）", "file": "资料/军事理论/重点.docx", "tags": ["重点", "必看"], "kind": "notes", "summary": "任课老师给的重点清单：只标了页码和条目，明确说「只用于前两项题型」（选择、填空），后面章节的论述题要自己备考。考试题型：选择、填空、判断、论述（不少于 600 字）。", "points": ["P1 国防的定义（基本内容包括国防建设和国防斗争两个方面）；国防随国家产生而出现，服务于国家利益", "P2 国防的主要特征：整体性、综合性、多元性、系统协调性、社会性", "P7 兵役义务的两种履行形式：服现役、服预备役", "P15 我国国防政策的全部蓝色标题（捍卫主权安全发展利益 / 永不称霸扩张 / 新时代军事战略方针 / 中国特色强军之路 / 服务构建人类命运共同体）", "P27 国防动员内容下所有带括号的大标题；P42 孙子兵法主要军事思想；P45 毛泽东军事思想基本内容", "P74 我国周边安全环境概述三个大标题；P81 三股势力：民族分裂主义、国际恐怖主义、宗教极端主义", "P85 军事高技术六大特点：高智力、高投资、高竞争、高风险、高效益、高保密", "P94 精确制导四种方式：自主、寻的、遥控、复合；P117 航天飞行条件：速度 + 高度；P120 侦察卫星四种", "老师原话：自行备考、重点只覆盖前两项题型、诚信考试"], "items": []}, {"title": "大学军事理论考试重点（问答版）", "file": "资料/军事理论/大学军事理论考试重点.pdf", "tags": ["重点", "问答"], "kind": "qa", "summary": "按「含义 / 特征 / 内容」逐条整理的问答式重点，共十余个题，适合直接背答案，思路比教材紧凑。", "points": ["国防基本特征五条：多种斗争形式的角逐、战争潜力的转化、综合国力的抗衡、质量建设的道路、威慑作用的功能", "国防动员按四种标准分：规模（局部/总）、性质（秘密/公开）、时间（应急/持续）、内容（政治/经济/人防/交通战备/科技/信息）", "《孙子兵法》十三篇：计、作战、谋攻、形、势、虚实、军争、九变、行军、地形、九地、火攻、用间", "《武经七书》：孙子、吴子、司马法、六韬、尉缭子、三略、李卫公问对", "毛泽东军事思想五部分：战争观与方法论、人民军队、人民战争、人民战争的战略战术、国防建设"], "items": [{"q": "国防的含义是什么？", "a": "为捍卫国家主权统一、领土完整和安全，防备外来侵略和颠覆而进行的军事及与军事有关的政治、经济、外交、文化、科技、教育等活动"}, {"q": "国防动员的形式按内容怎么分？", "a": "政治动员、经济动员、人民防空动员、交通战备动员、科技动员、信息动员"}, {"q": "中国古代军事理论的主要内容分三块？", "a": "对待战争的态度（兵者国之大事）；作战原则（知己知彼、不战而屈人之兵等）；治军原则（以治为胜、教诫为先）"}, {"q": "孙子兵法的核心指导规律？", "a": "知己知彼，百战不殆"}, {"q": "毛泽东军事思想形成分几个时期？", "a": "土地革命战争时期初步形成；抗日战争时期趋于成熟；解放战争时期全面发展，此后在抗美援朝和国防建设中进一步完善"}]}, {"title": "军事理论复习重点（章节要点）", "file": "资料/军事理论/军事理论复习重点.docx", "tags": ["重点", "章节"], "kind": "notes", "summary": "按章分节的要点整理，带▲标记的是必背定义（国防法规、公民国防义务、国防动员、武装力量、毛泽东军事思想等），第二、三章覆盖得比提纲细。", "points": ["国防的基本职能：捍卫国家主权与领土完整、防止外来侵略与颠覆；地位作用三条（安全保障、独立自主前提、繁荣富强条件）", "公民国防义务五项：兵役、接受国防教育、保护国防设施、保守国防秘密、协助国防活动", "武装力量构成：中国人民解放军（现役 + 预备役）、中国人民武装警察部队、民兵", "国家安全定义出自 2015 年 7 月《国家安全法》：政权、主权、统一和领土完整、人民福祉、经济社会可持续发展等处于没有危险和不受内外威胁的状态，及保障持续安全的能力", "我国地缘安全四条：边界线 2.2 万多千米、陆上邻国 14 个；周边人口多、大国集中、热点多；周边制度与发展水平参差、民族宗教矛盾交织；处两大战略区交接处", "习近平强军思想「十个明确」：强国必须强军、2035 基本实现国防和军队现代化、本世纪中叶建成世界一流军队、党对军队绝对领导等"], "items": [{"q": "国防的基本职能是什么？", "a": "捍卫国家主权与领土完整，防止外来侵略与颠覆"}, {"q": "我国武装力量由哪三部分组成？", "a": "中国人民解放军（现役部队 + 预备役部队）、中国人民武装警察部队、民兵"}, {"q": "国防动员通常包括哪些内容？", "a": "武装力量动员、国民经济动员、政治动员、民防动员、科技动员、装备动员等"}, {"q": "强军目标是什么？", "a": "建设一支听党指挥、能打胜仗、作风优良的人民军队；2035 年基本实现国防和军队现代化，本世纪中叶全面建成世界一流军队"}]}, {"title": "军事理论名词解释（16 个名词 + 8 道简答）", "file": "资料/军事理论/军事理论名词解释.docx", "tags": ["名词解释", "简答"], "kind": "terms", "summary": "16 个核心名词（国防、国防动员、军事思想、毛泽东军事思想、战略、战略环境、国际战略格局、周边安全环境、军事高技术、精确制导、隐身、电子对抗、航天技术、信息化战争、战争形态、新概念武器）加 8 道简答题，答案都已压成条目式。", "points": ["名词解释共 16 条，简答 8 条（国防基本类型、国防特征、国防历史启示、国防法规特性、建设成就、现代化内容、国防教育内容、现代战争动员特点）", "国防四个基本类型：扩张型、自卫型、联盟型、中立型；我国属于自卫型", "国防法规四个特性：调整对象的军事性、公开程度的有限性、司法适用的优先性、处罚措施的严厉性", "国防历史三条启示：经济发展是基础、政治昌明是根本、国家统一和民族团结是关键"], "items": [{"q": "国防", "a": "指国家为防备和抵抗侵略，制止武装颠覆，保卫国家的主权、统一、领土完整和安全所进行的军事活动，以及与军事有关的政治、经济、…"}, {"q": "国防动员", "a": "国防动员是指国家或政治集团由平时状态转入战时状态，统一调动人力、物力财力为战争服务所采取的措施。国防动员按规模分为总动员…"}, {"q": "军事思想", "a": "是关于战争、军队和国防等问题的理性认识，是人们对军事实践经验的理论总结和概括。"}, {"q": "毛泽东军事思想", "a": "是毛泽东关于中国革命战争、人民军队和国防建设以及军事领域矛盾运动规律的科学理论体系。"}, {"q": "战略", "a": "是指筹划和指导战争全局的方略。产生于战争实践，并随着战争实践的不断发展、深化而丰富和完善。"}, {"q": "战略环境", "a": "是指影响国家安全或战争全局的客观条件和情况，主要包括国际和国内的政治、经济、军事、外交、科技、地理等方面综合形成的客观情…"}, {"q": "国际战略格局", "a": "是指对国际事务具有重要影响力的力量，在一定历史时期内相互联系，相互作用而形成的较为稳定的力量结构及基本态势。"}, {"q": "周边安全环境", "a": "是指一个国家周边安全状况和态势。包括与相邻国家矛盾冲突、边界纠纷、军事渗透、颠覆甚至入侵等情况。(是制定国防战略的依据)"}, {"q": "军事高技术", "a": "军事高技术是指建立在现代科学技术成就基础上，处于当代科学技术前沿， 对国防科技和武器装备发展起巨大推动作用的那部分高技术…"}, {"q": "精确制导技术", "a": "是指在复杂的战场环境中，利用目标的特征信号，发现、识别和跟踪目标， 并将武器直接引导至目标实施有效打击的技术。"}, {"q": "隐身技术", "a": "是通过降低武器装备等目标的信号特征，使其难以被发现、识别、跟踪和攻击的综合性技术。"}, {"q": "电子对抗", "a": "也称电子战，是为削弱、破坏敌方电子设备的使用效能，保护己方电子设备正常发挥效能而采取的各种措施和行动的统称。"}, {"q": "航天技术", "a": "是指将航天器送入太空，以探索、开发和利用太空及地球以外天体的综合性工程技术。又称空间技术。"}, {"q": "信息化战争", "a": "是指在信息化时代，信息化军队在多维空间用信息化武器装备所进行的，以信息战为主要作战样式的战争。"}, {"q": "战争形态", "a": "是指由主战兵器、军队编成、作战思想、作战方式等战争诸要素构成的战争整体。"}, {"q": "新概念武器", "a": "是指在基本原理、杀伤破坏机理和作战方式上与传统武器有本质区别的新型武器。简答"}, {"q": "国防的基本类型 扩张型 自卫型 联盟型 中立型 （我国国防属于自卫型国防）", "a": "见原文"}, {"q": "国防的特征", "a": "（1）现代国防是国家综合国力的体现 （2）现代国防既是一种国家行为又是一种国际行为 （3）现代国防具有多层次的目标"}, {"q": "国防历史的启示", "a": "（1）经济发展是国防强大的基础。 / 政治昌明是国防巩固的根本。 / 国家统一和民族团结是国防强大的关键。"}, {"q": "国防法规的特性", "a": "（1）调整对象的军事性 （2）公开程度的有限性 （3）司法适用的优先性 （4）处罚措施的严厉性"}, {"q": "国防建设成就", "a": "（1）建立和进一步完善了军事理论 （2）铸造了一支强大的现代化合成军队 / （3）形成了门类齐全、综合配套的国防科技工业体系 （4）建立了符合我国国情的国防动员体制"}, {"q": "国防建设现代化的主要内容", "a": "（1）军事思想的现代化 （2）军队的现代化 （3）国防科研和国防工业体系的现代化 (4) / 国防法规体系和国防动员体系的现代化 （5）国防基础设施和战场建设的现代化"}, {"q": "国防教育的内容", "a": "（1）国防理论教育 （2）国防形势教育 （3）国防知识教育 （4）国防法制教育 （5） 国防精神教育 （6）国防经济教育 （7）军事技能教育"}, {"q": "现代战争动员的主要特点", "a": "（1）动员范围大，领域广 （2）动员内容多，数量大 （3）动员时间紧，速度快 （4） 动员技术兵员多 （5）科技动员地位突出 （6）动员隐蔽，准备充分"}]}, {"title": "名词解释（41 条，按章节编号）", "file": "资料/军事理论/名词解释.docx", "tags": ["名词解释"], "kind": "terms", "summary": "按教材章节编号的 41 个名词，从国防、国防建设、国防斗争一直排到信息化战争、制信息权，比另一份名词解释多出「国防法规体系、国防领导体制、网络空间安全、极地安全、制信息权」等条目。", "points": ["第一章：国防、国防建设、国防斗争、国防类型、现代国防观、国防法规体系、公民国防义务与权利、国防法律责任主体（一般/特殊）", "第一章后段：国防设施、国防体制、国防领导体制、国防动员机制、国防经济体制、国防科技与装备管理体制、国防战略、国防政策", "第一章末：武装力量、国防动员、武装力量动员、国民经济动员、人民防空动员、交通战备动员、政治动员", "第三章：国家安全、网络空间安全、国际海底区域安全、极地安全、国际战略形势", "第四章：现代战争、战争形态、军事革命、中国特色军事变革、机械化战争、信息化战争、制信息权"], "items": [{"q": "国防", "a": "是指国家为防备和抵抗侵略，制止武装颠覆，保卫国家的主权、统一、领土完整和安全所进行的军事及与军事有关的政治、经济、外交、…"}, {"q": "国防建设", "a": "是指国家为构建和完善国防体系，提高国防能力而进行的一系列活动的统称。"}, {"q": "国防斗争", "a": "是指国家为维护安全利益，在军事和与军事相关的政治、经济、外交、科技、社会、心理领域所进行的斗争。"}, {"q": "国防类型", "a": "是指依据国防的属性和特征所作的基本分类。"}, {"q": "现代国防观", "a": "是对现代国防问题的总体看法和根本态度。第二章第二节"}, {"q": "国防法规", "a": "是调整国防领域社会关系的各类法律规范的统称。"}, {"q": "国防法规体系", "a": "是指国家和军队现行法律规范按照层次和门类构成的有机整体。"}, {"q": "公民的国防义务", "a": "是指国家宪法和法律规定的公民在国防活动中对国家必须承担的责任。"}, {"q": "公民的国防权利", "a": "是指国家宪法和法律规定的公民在国防活动中所享有的资格和利益。"}, {"q": "国防法律责任的主体", "a": "是指应当承担法律责任的组织或个人。根据主体身份的不同，分为一般主体和特殊主体。"}, {"q": "一般主体", "a": "即违反国防法律法规的国家机关、社会组织和普通公民。"}, {"q": "特殊主体", "a": "即违反法律规范的军事组织、现役军人、参加军事训练和执行勤务的预备役人员，军队在编职工等。"}, {"q": "国防法律责任认定", "a": "是根据国防法律规定的法律责任构成要件，确定某一主体该承担的责任。"}, {"q": "国防设施", "a": "是指用于国防目的的工程建筑及设备的统称。第三节"}, {"q": "国防体制", "a": "即为国家为组织和实施国防活动而建立的组织体系及相应制度。"}, {"q": "国防领导体制", "a": "即国家领导国防活动的组合体系及相应制度"}, {"q": "国防动员机制", "a": "即国家为进行国防动员而确立的组织体系及相应制度。"}, {"q": "国防经济体制", "a": "即国防经济中的所有制关系、经济组织形式及相应管理制度的体系。"}, {"q": "国防科技与武器装备管理体制", "a": "是指对国防科技与武器装备发展、使用实施领导和管理的组织系统及相应制度的总称。"}, {"q": "国防战略", "a": "是指筹划和指导国防建设与斗争全局的方略，是国家战略的组成部分。"}, {"q": "国防政策", "a": "是国家指定的一定时期内指导国防活动的基本行动准则。第四节"}, {"q": "武装力量", "a": "是指国家或政治集团所拥有的各种武装组织的总称。一般以军队为主体，由军队和其他正规与非正规的武装组织构成，是国防力量的主体…"}, {"q": "国防动员", "a": "是指国家为应对战争或其他安全威胁，使社会诸领域的全部或部分由平时状态转入战时状态或紧急状态的活动。"}, {"q": "武装力量动员", "a": "亦称人民武装动员，指为了应对战争、突发事件或紧急状态的需要，国家有计划、有组织地将军队和其他武装组织由平时状态转入战时应…"}, {"q": "国民经济动员", "a": "是国家根据国防需要，将有关经济部门、经济活动及其经济关系由平时状态转入战时状态或紧急状态的活动。"}, {"q": "人民防空动员", "a": "是国家根据国防需要，动员和组织人民群众采取防护措施，以防范和减轻空袭危害的活动。"}, {"q": "交通战略动员", "a": "是国家为应对战争或其他安全威胁，将有关交通运输部门、信息通信部门由平时状态转入战时状态或紧急状态的活动。交通战备动员包括…"}, {"q": "政治动员", "a": "是国家为应对战争威胁和其他威胁，开展的宣传、教育、组织工作和外交活动。第三章"}, {"q": "国家安全", "a": "是指国家政权、主权、统一和领土完整，人民福祉、经济社会可持续发展和国家其他重大利益相对处于没有危险和不受内外威胁的状态，…"}, {"q": "网络空间安全", "a": "是指通过采取必要措施，防范对网络的攻击、侵入、干扰、破坏和非法使用以及意外事故，使网络处于稳定可靠运行的状态，以及保障网…"}, {"q": "国际海底区域安全", "a": "主要是保护我国在国际海底区域享有国际法权利和现实意义。"}, {"q": "极地安全", "a": "主要是保护我国在极地享有国际法权利和现实意义。"}, {"q": "国际战略形势", "a": "是国家政治集团之间在一定时期或阶段军事、政治、经济、外交等形式的综合体现。第四章"}, {"q": "现代战争", "a": "是指现代社会发生的病能反映出现代生产方式和科技水平的战争。"}, {"q": "我国对战争的定义", "a": "国家或政治集团之间为了一定的政治、经济等目的，使用武装力量进行的大规模激烈交战的军事斗争；"}, {"q": "战争形态", "a": "是指以主战兵器技术属性为主要标志的战争历史阶段性的表现形式和状态。"}, {"q": "军事革命", "a": "是军事领域整体性、根本性的变革，通常包括军事技术、武器装备、军事组织结构、作战方式、均势观念和军事理论等方面的深刻变革。"}, {"q": "中国特色军事变革", "a": "是指为应对当代世界新军事革命挑战，从中国国情军情出发，在军事领域实行的以信息化为本质特征和核心内容的全面性、系统性的革新…"}, {"q": "机械化战争", "a": "是在内燃机出现以后，科学技术和经济迅速发展的基础上逐渐产生的。"}, {"q": "信息化战争", "a": "依托网络化信息系统，使用信息化武器装备及相应作战方法，在陆海空天和网络、电磁等空间即认知领域进行的以体系对抗为主要形式的…"}, {"q": "制信息权", "a": "是指作战中，在一定时空范围内对信息的控制权。"}]}, {"title": "2018-2019 军理考点整理", "file": "资料/军事理论/2018-2019军理.docx", "tags": ["往年"], "kind": "notes", "summary": "2018-2019 学年的旧整理，五章各挑了几条最常考的：国防定义与政策、习近平强军论述四条、国际战略环境三大趋势、我国周边安全四条、军事高技术影响、信息化战争七大特征。", "points": ["新中国国防建设三大成就：军队现代化正规化革命化、门类齐全的国防科技工业体系、国防后备力量发展", "我国国防政策五条：维护国家安全统一保障发展利益、全民自卫独立自主、积极防御与自卫防御核战略、全面协调可持续发展、维护世界和平反对侵略扩张", "国际战略环境三大趋势：和平与发展面临挑战、战略关系随全球化深刻变化、单极与多极之争更趋激烈", "军事高技术对现代战争五大影响：侦察立体化、打击精确化、反应高速化、防护综合化、控制智能化", "信息化战争七大特征：信息资源主导化、武器装备信息化、作战空间多维化、作战节奏快速化、作战要素一体化、作战指挥扁平化、作战行动精确化"], "items": [{"q": "三股势力指什么？", "a": "民族分裂主义、国际恐怖主义、宗教极端主义"}, {"q": "军事高技术六大特点？", "a": "高智力、高投资、高竞争、高风险、高效益、高保密"}, {"q": "航天器飞行的两个基本条件？", "a": "速度与高度"}]}, {"title": "军理问答补充（周边安全论述范文）", "file": "资料/军事理论/军理问答补充.docx", "tags": ["论述"], "kind": "qa", "summary": "一篇现成的论述题长文：试述当前我国周边安全环境存在的不稳定因素。按东亚、北部、中亚南亚、海洋四个方向展开，语言偏口号化，可当结构参考，不建议整段照抄。", "points": ["四方向框架：东亚（美日美韩军事基地、台湾与钓鱼岛）→ 北部（俄罗斯复兴与资源）→ 中亚南亚（三股势力、印度）→ 海洋（南海岛礁与周边小国）", "开头可以走「殖民地独立—第三世界崛起—和平力量壮大」的历史线，再落到当下隐患", "论述题要求不少于 600 字，这篇约 2000 字，删掉口号句即可压到合适长度"], "items": []}, {"title": "军理考试卷 B（2013-2014 第 1 学期，含答案）", "file": "资料/军事理论/军理考试卷B.doc", "tags": ["真题", "卷B"], "kind": "exam", "summary": "2013-2014 学年第 1 学期军事理论 B 卷真题：填空 20 分（每空 0.5）、选择 10 分、判断 30 分，答案就地写在括号里（老卷子），可当自测题用。", "points": ["填空题考的是硬记：两大问题（生存与安全 / 发展与富强）、军事卫星五类、政治工作三大原则、海军兵种构成、国防动员五项内容", "国防动员五块：人民武装、国民经济、人民防空、交通战备、政治动员（几乎每套卷子都考）", "导弹四部分组成：战斗部、推进系统、控制系统、弹体；精确制导三特点：命中精度高、作战效能高、可控性强", "注意这是 2013 年的卷子，涉及时效性的校史数字（征兵试点年份等）不要直接背，按教材口径为准"], "items": [{"q": "一个国家、一个民族，最重要的两件大事：一是（ ）问题；二是（ ）问题。", "a": "生存与安全；发展与富强"}, {"q": "军事卫星按用途可分为：侦查卫星、（ ）、（ ）、（ ）和气象卫星。", "a": "通信卫星；导航卫星；测地卫星"}, {"q": "人民军队政治工作的三大原则是（ ）、（ ）和（ ）。", "a": "官兵一致；军民一致；瓦解敌军"}, {"q": "海军是由（ ）、（ ）、（ ）、（ ）、（ ）等兵种及各种专业勤务部（ ）队组成。", "a": "水面舰艇部队；潜艇部队；海军航空兵；海军岸防兵；海军陆战队；分"}, {"q": "国防动员的主要内容：（ ）动员；（ ）动员、（ ）动员、（ ）动员和（ ）。", "a": "人民武装；国民经济；人民防空；交通战备；政治动员"}, {"q": "我校学生军事技能训练的十六字方阵：（ ）、（ ）、（ ）、（ ）。", "a": "注重教育；科学施训；团结协作；确保安全"}, {"q": "导弹的导弹是由（ ）、（ ）、（ ）、（ ）组成。", "a": "战斗部；推进系统；控制系统；弹体"}, {"q": "精确制导武器的特点：（ ）、（ ）、（ ）。", "a": "命中精度高；作战效能高；可控性强"}, {"q": "实现航天飞行的条件：（ ）和（ ）。", "a": "航天器的速度；航天器的高度"}, {"q": "信息化战争的基本特征：（ ）、（ ）、（ ）、（ ）、（ ）、（ ）、作战行动精确化", "a": "信息资源主导化；武器装备信息化；作战空间多维化；作战节奏快速化；作战要素一体化；作战指挥扁平化"}, {"q": "侦察卫星主要有（ ）、（ ）、（ ）、（ ）四种。", "a": "照相侦察卫星；电子侦察卫星；导弹预警卫星；海洋监视卫星"}, {"q": "冬季，我校被北京市列为首批征兵试点学校。", "a": "A　A.2001年； B2002年； C.2003年"}, {"q": "中国高等教育学会国防教育研究分会2010年6月18日在成立。", "a": "C　A.北京大学； B.清华大学； C.北京科技大学"}, {"q": "2001年11月11日在召开的军训工作会议，标志这我国学生军训工作已经由试点阶段转入全面普及阶段。", "a": "B　A.北京； B.天津； C.上海。"}, {"q": "国家的社会制度和国家政策决定国防的性质。", "a": "正确（√）"}, {"q": "国家安全是世界各国国家战略的核心内容之一。", "a": "正确（√）"}, {"q": "我国领土陆地面积现为960万平方公里。", "a": "错误（×）"}, {"q": "1927年中共领导了武昌南昌、井冈山广州和秋收起义。", "a": "错误（×）"}, {"q": "洲际导弹是指射程8000千米以上的导弹。", "a": "正确（√）"}, {"q": "世界上第一颗人造地球卫星是美国苏联于 1957年10月4日发射成功的。", "a": "错误（×）"}, {"q": "古代军事思想的产生主要集中在两个区域，即中国和地中海沿岸国。", "a": "正确（√）"}, {"q": "传统安全威胁主要是指国家面临的军事威胁国防安全的军事因素。", "a": "正确（√）"}, {"q": "（《孙膑兵法》）被誉为古代“第一兵书”。", "a": "正确（√）"}, {"q": "毛泽东秋收起义八七会议时提出枪杆子里面出政权的著名论述。", "a": "错误（×）"}, {"q": "服士兵预备役和参加民兵组织的年龄是一致的。都是年满18-35岁。", "a": "正确（√）"}, {"q": "中共早期的三大起义是南昌起义、秋收起义和平江广州起义。", "a": "错误（×）"}, {"q": "红军长征到达陕北后毛泽东完成了最辉煌的军事著作（《论十大关系》、《实践论》、《矛盾论》）。", "a": "错误（×）"}, {"q": "江泽民胡锦涛号召全军大力开展“八荣八耻”教育。", "a": "错误（×）"}, {"q": "解放战争中起决定意义的三大战役是辽沈、淮海和平津战役。", "a": "正确（√）"}, {"q": "传统安全威胁主要是指国家面临的军事威胁及威胁国防安全的军事因素。", "a": "正确（√）"}, {"q": "解放战争是，解放军四大野战军是西北、中原、华东和东北野战军。", "a": "正确（√）"}, {"q": "冷战结束以后国防竞争的重点从（经济科技的竞争转向了军事的竞争）。", "a": "错误（×）"}, {"q": "电子干扰分为雷达干扰、通信干扰、光电干扰三大部分。", "a": "正确（√）"}, {"q": "我国的军事战略是进攻战略。", "a": "错误（×）"}, {"q": "我国毛泽东时代对待战争问题的基本原则是：敌进我退。敌退我追，敌驻我扰，敌疲我打。", "a": "错误（×）"}, {"q": "天和12号计算机是中国目前运行速度最快的计算机。", "a": "错误（×）"}, {"q": "信息化战争包括精确战、计算机战、隐身战和“虚拟现实”战四种形式。", "a": "正确（√）"}, {"q": "在信息化战争中信息是核心资源，是决定战争的胜负的关键因素。", "a": "正确（√）"}]}, {"title": "卷 B 答题扫描（8 页）", "file": "资料/军事理论/（备份）3_军理23-2.pdf", "tags": ["真题", "扫描件"], "kind": "scan", "summary": "8 页扫描件，文字层几乎为空，页面上只零散留着 B、C、1928、B、A、A 这类答案字母，看起来是卷 B 的答案记录或做题痕迹。要看内容得逐页看图片。", "points": ["PDF 共 8 页，每页一张图，无可用文字层（OCR 需要另做）", "文件名里的「23-2」看不出对应哪一届，判断不了年份——需要你确认"], "items": []}, {"title": "《军事理论》选择题库（790 题：单选 268 / 多选 213 / 判断 309）", "file": "资料/军事理论/《军事理论》选择题库(1).docx", "tags": ["题库", "刷题"], "kind": "bank", "summary": "全套 790 道题的原始 Word，题干、四个选项、答案齐全。网页里只抽了 60 题做快速自测（每类 20 题），完整 790 题请打开原文或用后台已经解析好的 bank.json。", "points": ["题量分布：单选 268、多选 213、判断 309（判断类 155 题答案是√）", "网页自测抽的是每类前 20 题，按原文顺序，不是随机抽——刷完这 60 题只覆盖开头部分", "需要全量刷题，可以让我出一份 A4 双面、只有题干和答案的刷题册"], "items": [{"q": "国防是国家 的重要保证。 A.独立与进步 B.生存与进步 C.生存与发展 D．独立与发展", "a": "C 生存与发展", "unit": "单"}, {"q": "一个国家如果没有可靠的国防，就无法抵制外来的侵略和颠覆，就会在 受制于人。 A.主权上 B. 政治上、经济上 C.国际地位上 D．文化上", "a": "B 政治上、经济上", "unit": "单"}, {"q": "美国的首要国防类型是 A.扩张型 B.自卫型 C.联盟型 D．中立型", "a": "A 扩张型", "unit": "单"}, {"q": "日本的国防类型是 A.扩张型 B.自卫型 C.联盟型 D．中立型", "a": "C 联盟型", "unit": "单"}, {"q": "瑞士的国防类型是 A.扩张型 B.自卫型 C.联盟型 D．中立型", "a": "D 中立型", "unit": "单"}, {"q": "国防的主体是国防活动的实行者，通常为 。 A.公民 B.政府 C.军队 D．国家", "a": "D 国家", "unit": "单"}, {"q": "国防中第一位的、根本性的目的和任务是 A.保卫国家的统一 B.保卫国家的领土完整 C.保障国家的安全 D．捍卫国家主权", "a": "D 捍卫国家主权", "unit": "单"}, {"q": "我国的国防产生于哪一个朝代 A.夏朝 B.隋朝 C.春秋战国 D．商朝", "a": "A 夏朝", "unit": "单"}, {"q": "我国古代国防的时间跨度是 A. 夏朝——1949年 B.商朝——1911年 C. 夏朝——1840年 D．商朝——1949年", "a": "C 夏朝——1840年", "unit": "单"}, {"q": "我国古代国防的时间跨度前后算起来有近多少年时间 A.5000年 B.3500年 C.4000年 D．4500年", "a": "C 4000年", "unit": "单"}, {"q": "我国古代的国防工程中的城池建筑最早起始于 A.夏朝 B.商朝 C.隋朝 D．春秋战国", "a": "B 商朝", "unit": "单"}, {"q": "民军制度是哪种社会制度时期里的兵制制度 A.原始社会 B.奴隶社会 C.封建社会 D．资本主义社会", "a": "B 奴隶社会", "unit": "单"}, {"q": "英帝国主义于 年对中国发动了鸦片战争。 A.1840 B.1842 C.1856 D．1860", "a": "A 1840", "unit": "单"}, {"q": "我国历史上第一个辱国丧权的不平等条约是 A.中英《南京条约》 B.中英《天津条约》 C.中法《北京条约》 D．中俄《瑷珲条约》", "a": "A 中英《南京条约》", "unit": "单"}, {"q": "1856年，英国以 事件为借口，对中国发动了第二次鸦片战争。 A.“马神甫” B.“亚罗号” C.“三元里抗英” D．“禁烟运动”", "a": "B “亚罗号”", "unit": "单"}, {"q": "1860年，法国以 事件为借口，对中国发动了第二次鸦片战争。 A.“马神甫” B.“亚罗号” C.“三元里抗英” D．“禁烟运动”", "a": "A “马神甫”", "unit": "单"}, {"q": "清政府在第二次鸦片战争失败以后，跟英国签订的不平等条约是 A.《南京条约》 B.《天津条约》 C.《北京条约》 D．《瑷珲条约》", "a": "B 《天津条约》", "unit": "单"}, {"q": "清政府在第二次鸦片战争失败以后，跟法国签订的不平等条约是 A.《南京条约》 B.《天津条约》 C.《北京条约》 D．《中法新约》", "a": "C 《北京条约》", "unit": "单"}, {"q": "清政府在第二次鸦片战争失败以后，跟俄国签订的不平等条约是 A.《南京条约》 B.《天津条约》 C.《北京条约》 D．《瑷珲条约》", "a": "D 《瑷珲条约》", "unit": "单"}, {"q": "1884年至1885年，清政府虽取得镇南关大捷，但仍与法国签订了 。 A.《南京条约》 B.《天津条约》 C.《北京条约》 D．《中法新约》", "a": "D 《中法新约》", "unit": "单"}, {"q": "国防法规体系包含的内容，主要包括以下哪几个方面的制度 A. 国防领导 B.武装力量建设 C. 国防建设事业 D.军事刑事", "a": "ABCD", "unit": "多"}, {"q": "为了加强和完善国家对国防活动的管理，我国加强了国防法制的建设，以下对全国 有普遍性指导意义的主要法律有： A. 《中华人民共和国教师法》 B. 《中华人民共和国国防法》 C. 《中华人民共和国兵役法》 D. 《中华人民共…", "a": "BCD", "unit": "多"}, {"q": "根据《中华人民共和国国防法》的规定，公民享有的国防权利有 A.对国防建设提出建议的权利 B.制止和检举危害国防行为的权利 C.国防活动中经济受损失获得补偿的权利 D.保守国防秘密的权利", "a": "ABC", "unit": "多"}, {"q": "根据《中华人民共和国国防法》的规定，我国公民和组织协助国防活动的主要义务有 A. 服兵役和参加民兵组织 B.为武装力量活动提供便利 C.支前参战 D. 开展经常性的拥军优属工作，特别是对现役军人及其家属的优待", "a": "BCD", "unit": "多"}, {"q": "中国国防的历史带给人们的启示是 A. 经济发展是国防强大的基础 B. 政治开明是国防巩固的根本 C.国家的统一和民族的团结是国防强大的关键。 D.社会历史是劳动人民创造的", "a": "ABC", "unit": "多"}, {"q": "我国国防建设的宗旨有 A．反对侵略战争，维护世界和平 B.保卫国家的安全与发展 C.坚持自卫立场，实行积极防御的战略方针 D.以结盟的形式联合相关国家进行防卫", "a": "ABC", "unit": "多"}, {"q": "我国古代的兵制建设主要包括以下几个方面的内容 A.军事领导体制 Ｂ.武装力量体制 Ｃ.兵役制度 D.武器装备建设", "a": "ABC", "unit": "多"}, {"q": "以下属于我国古代的国防工程的是 A.城池 B.长城 C.京杭大运河 D.海防要塞", "a": "ABCD", "unit": "多"}, {"q": "属于春秋战国时间的兵法著作的是 A.《孙子兵法》 B.《吴子》 C.《孙膑兵法》 D.《六韬》", "a": "ABCD", "unit": "多"}, {"q": "以下国家中属于八国联军成员的是 A.英国 B.俄国 C.意大利 D.荷兰", "a": "ABC", "unit": "多"}, {"q": "清政府在第二次鸦片战争中战败后，跟列强签订的条约有 A.《南京条约》 B.《瑷珲条约》 C.《北京条约》 D.《天津条约》", "a": "BCD", "unit": "多"}, {"q": "属于是国防法规体系中的基本国防法律的内容的是 A.《国防法》 B.《兵役法》 C.《国防教育法》 D.《征兵工作条例》", "a": "ABCD", "unit": "多"}, {"q": "《中华人民共和国国防法》的主要内容包括了 A.规定国防法的使用范围 B.规定国防的地位、性质和原则 C.规定国家机关的国防职权 D.规定对外军事关系", "a": "ABCD", "unit": "多"}, {"q": "以下不属于《中华人民共和国国防法》的主要内容的是 A.学校国防教育 B.社会国防教育 C.国防教育的保障 D.公民的国防义务和权利", "a": "ABC", "unit": "多"}, {"q": "我国公民的国防权利有以下几个方面内容 A.对国防建设提出建议的权利 B.制止危害国防行为的权利 C.国防活动中经济受到损失获得赔偿的权利 D.检举危害国防行为的权利", "a": "ABCD", "unit": "多"}, {"q": "公民履行兵役义务的几种主要形式是 A.服现役 B.服预备役 C.参加军事训练 D.学习军事理论知识", "a": "ABC", "unit": "多"}, {"q": "以下属于国防建设范畴容的是 A.武装力量建设 B.边、海、空、人防及战场建设 C.国防科技建设 D.国防工业建设", "a": "ABCD", "unit": "多"}, {"q": "国防领导体制是指国防领导的的整个体系 A.组织形式 B.权限划分 C.管理方式 D.机构设置", "a": "ABCD", "unit": "多"}, {"q": "以下组织属于一个国家的暴力机构的是 A.军队 B.监狱 C.警察 D.法庭", "a": "ABCD", "unit": "多"}, {"q": "我国国防领导的特征 A．最高层次性 B.最高权威性 C.极大广泛性 D.严密整体性", "a": "ABCD", "unit": "多"}, {"q": "国防是国家生存与发展的重要保证。", "a": "正确（√）", "unit": "判"}, {"q": "国家的社会制度和政策决定了国防的性质和形式。", "a": "正确（√）", "unit": "判"}, {"q": "国防和军队建设在中国特色社会主义事业总体布局中占有重要地位。", "a": "正确（√）", "unit": "判"}, {"q": "国无防不立，民无军不安。", "a": "正确（√）", "unit": "判"}, {"q": "自卫型国家的国防以防止外敌侵略为目的。", "a": "正确（√）", "unit": "判"}, {"q": "军事是国防的主要手段。", "a": "正确（√）", "unit": "判"}, {"q": "政治作为国防的 手段之一，指的是“与军事息息相关的”政治活动，而不是政治本身的全部含义。", "a": "正确（√）", "unit": "判"}, {"q": "兵制即我们常说的军事制度，也称军制，是国家或政治集团组织、管理、维持、储备和发展军事力量的制度。", "a": "正确（√）", "unit": "判"}, {"q": "明朝抗倭名将戚继光招募义乌等地的农民和矿工3000人加以训练，组成的戚家军，在抗倭战斗中，屡建奇功，名闻天下，后人称之为“义乌兵”。", "a": "正确（√）", "unit": "判"}, {"q": "1856年至1860年，英国联合法国，分别以“亚罗”号事件和“马神甫”事件为借口，对中国发动了第二次鸦片战争。", "a": "正确（√）", "unit": "判"}, {"q": "1895年，中日甲午战争，北洋水师全军覆没，清政府被迫与日本签订了《马关条约》，中国半殖民地程度加深，民族危机加剧。", "a": "正确（√）", "unit": "判"}, {"q": "1900年，八国联军发动侵华战争，战败的清政府被迫签订了《辛丑条约》。标志着中国完全沦为半殖民地半封建社会 。", "a": "正确（√）", "unit": "判"}, {"q": "1911年爆发的辛亥革命，进步意义在于推翻了清朝的统治，彻底废除了封建专制制度，建立了“中华民国”。", "a": "正确（√）", "unit": "判"}, {"q": "1945年抗日战争的胜利，是我国近代历史上第一次抗击外敌侵略的完全胜利。", "a": "正确（√）", "unit": "判"}, {"q": "春秋时期，齐国的政治家管仲提出“富国强兵”的思想，说明经济发展是国防强大的基础：经济是国防的物质基础，国防的强大有赖于经济的发展。", "a": "正确（√）", "unit": "判"}, {"q": "春秋时期，军事家孙子提出“兵不强不可以摧敌，国不富不可以养兵”的观点，说明富国是强兵之本，富国是强兵之急，国防强大的根本所在是经济发展。", "a": "正确（√）", "unit": "判"}, {"q": "国防法规体系，指的是由各个层次和各个方面内容的国防法律规范组成的有机整体。", "a": "正确（√）", "unit": "判"}, {"q": "国防法规体系的层次，指的就是对国防法规体系的纵向划分。", "a": "正确（√）", "unit": "判"}, {"q": "军事刑事方面的法律制度，是指有关军职人员违反职责犯罪和其他公民危害国防利益犯罪及其刑罚处罚的法律规范。", "a": "正确（√）", "unit": "判"}, {"q": "《中华人民共和国国防法》是规范全民国防教育的基本法律。", "a": "正确（√）", "unit": "判"}]}, {"title": "军理复习资料.zip（9 份原始资料打包）", "file": "资料/军事理论/军理复习资料.zip", "tags": ["原始包"], "kind": "pack", "summary": "微信发来的原始压缩包，9 份：军事理论复习提纲、大学军事理论考试重点、军理考试卷B、军理问答补充、军事理论复习重点、军事理论名词解释、名词解释、重点、2018-2019军理。上面各条目都是从它解出来的。", "points": ["压缩包里的文件名是 GBK 编码，直接解压可能出现乱码，用 7-Zip 或 Bandizip 指定 GBK 可解", "9 份之间有重复（重点.docx 与 军事理论复习重点.docx 部分重叠，两份名词解释也互有出入），背的时候以老师划的重点和提纲为准"], "items": []}], "无机化学B": [{"title": "第8章 原子结构（课件 71 页）", "file": "资料/无机化学B/第8章 原子结构.ppt", "tags": ["第8章", "课件"], "kind": "notes", "summary": "从氢原子光谱与 Bohr 理论讲到电子波粒二象性、Schrödinger 方程与四个量子数，再落到多电子原子的能级与电子排布。", "points": ["氢原子光谱是线状光谱（不连续）；Bohr 理论：电子只能处在确定半径和能量的轨道上", "1927 年 Davisson–Germer 的电子衍射实验证实电子具有波动性", "四个量子数：n（1,2,3…）、l（0…n−1）、m（0,±1…±l，共 2l+1 个）、ms（±1/2）", "波函数与电子云：|ψ|² 为概率密度，径向分布函数 D(r) 描述离核远近的概率", "多电子原子：屏蔽效应与有效核电荷、能级交错、Pauling 能级图"], "items": [{"q": "四个量子数的取值范围？", "a": "n = 1,2,3…；l = 0,1,…,n−1；m = 0,±1,…,±l（共 2l+1 个）；ms = ±1/2"}, {"q": "什么实验证实了电子的波动性？", "a": "1927 年 Davisson 与 Germer 的电子晶体衍射实验"}, {"q": "氢原子光谱为什么是线状的？", "a": "电子能量只能取分立能级，跃迁时吸收/发射固定频率的光"}]}, {"title": "第9章 分子结构（课件 51 页）", "file": "资料/无机化学B/第9章 分子结构.ppt", "tags": ["第9章", "课件"], "kind": "notes", "summary": "价键理论与杂化轨道、VSEPR（价层电子对互斥）、分子轨道理论、键参数四条主线。", "points": ["价键理论：原子轨道重叠成键；σ 键（头碰头）、π 键（肩并肩）、配位键（一方提供孤对电子）", "杂化：sp3 → 正四面体（CH4 109.5°）；sp2 → 平面三角形（BF3 120°）；sp → 直线形（BeCl2 180°）", "不等性杂化：NH3 107°18′、H2O 104.5°（孤对电子占杂化轨道，含更多 s 成分）", "VSEPR：先算中心原子价层电子对数 VPN，定出电子对构型，再扣掉孤对得到分子构型", "分子轨道理论：原子轨道线性组合三原则（能量相近、对称性匹配、最大重叠）；电子填充三原则", "键参数：键级、键能、键长、键角、偶极矩"], "items": [{"q": "CH4、BF3、BeCl2 的中心原子杂化与键角？", "a": "CH4：sp3、109.5°；BF3：sp2、120°；BeCl2：sp、180°"}, {"q": "分子轨道理论中原子轨道组合的三原则？", "a": "能量相近、对称性匹配、最大重叠"}, {"q": "NH3 与 H2O 的键角分别是多少？", "a": "NH3 107°18′；H2O 104.5°"}]}, {"title": "第10章 固体结构（课件 44 页）", "file": "资料/无机化学B/第10章 固体结构.ppt", "tags": ["第10章", "课件"], "kind": "notes", "summary": "晶格与晶系、离子晶体的三种典型构型、晶格能（Born-Haber 循环）、离子极化、分子间力与氢键、层状晶体。", "points": ["晶体特征：长程有序、有固定熔点、各向异性；晶格与晶胞；七个晶系", "三种典型 AB 型离子晶体：NaCl 型（6:6）、CsCl 型（8:8）、ZnS 型（4:4）", "晶格能：Born-Haber 循环（实验路径）与 Born-Lande 公式；影响因素 Z、R、A、n", "离子极化：极化率（变形性）与极化力；极化使键型由离子型向共价型过渡", "分子间力：色散力、诱导力、取向力；分子的偶极矩", "氢键：形成条件与冰的空间构型；层状晶体（石墨类）"], "items": [{"q": "NaCl 型、CsCl 型、ZnS 型的配位数？", "a": "NaCl 型 6:6；CsCl 型 8:8；ZnS 型 4:4"}, {"q": "影响晶格能的四个因素？", "a": "离子电荷 Z、离子半径 R、晶体结构类型（A）、离子电子层结构类型（n）"}, {"q": "分子间力包括哪三种？", "a": "色散力、诱导力、取向力"}, {"q": "氢键形成的基本条件？", "a": "H 与电负性大、半径小的原子（F、O、N）相连"}]}, {"title": "第16章 d区元素（一）课件 75 页", "file": "资料/无机化学B/第16章 d区元素(一).ppt", "tags": ["第16章", "课件"], "kind": "notes", "summary": "d 区元素的通性（半径、电离能、熔点、氧化态、颜色），再分别讲铬与锰的单质、化合物及特征反应。", "points": ["d 区价电子构型 (n−1)d¹⁻⁹ns¹⁻²；同副族自上而下活泼性降低；第一过渡系比第二过渡系活泼", "物理性质：熔点高、硬度大（铬硬度最大）", "铬：以 K2Cr2O7（红矾）为原料制备其他含铬化合物；酸性条件下 Cr2O7²⁻ 强氧化性", "CrO4²⁻ 与 Cr2O7²⁻ 随溶液酸碱性相互转化；Cr(Ⅲ)、Cr(Ⅵ) 的鉴定", "锰：Mn²⁺、MnO2、K2MnO4、KMnO4（紫黑色晶体）；KMnO4 强氧化性，酸度不同还原产物不同"], "items": [{"q": "Cr2O7²⁻ 与 CrO4²⁻ 如何相互转化？", "a": "加酸 → Cr2O7²⁻（橙色）；加碱 → CrO4²⁻（黄色）"}, {"q": "KMnO4 在不同介质中的还原产物？", "a": "酸性 → Mn²⁺；中性 → MnO2；碱性 → MnO4²⁻（教材补充，PPT 只写了「酸度不同产物不同」）"}, {"q": "铬的最高氧化态含氧酸盐有哪两种、颜色？", "a": "CrO4²⁻（黄）、Cr2O7²⁻（橙）"}]}, {"title": "第17章 d区元素（二）课件 42 页", "file": "资料/无机化学B/第17章 d区元素(二).ppt", "tags": ["第17章", "课件"], "kind": "notes", "summary": "铜族（Cu、Ag、Au）与锌族（Zn、Cd、Hg）的单质性质、化合物与特征反应。", "points": ["铜族 ⅠB：价电子 (n−1)d¹⁰ns¹；Cu(I) 化合物多难溶、无色，Cu(II) 化合物有颜色且多易溶", "配合物：Cu(I) 多为 2 配位，Cu(II) 多为 4 配位", "稳定性：固体 Cu(I) > Cu(II)，水溶液中 Cu(I) < Cu(II)（Cu⁺ 易歧化）；有沉淀剂/配合剂时 Cu(I) 稳定性提高", "电势：Cu²⁺/Cu 0.859 V，CuI/Cu −0.185 V", "锌族 ⅡB：ZnO 两性（既溶于酸又溶于碱）；Zn²⁺ 鉴定在碱性条件", "汞：Hg(I) 与 Hg(II) 化合物；HgS 极难溶（Ksp ≈ 1.6×10⁻⁵²）；与 NH3 的反应"], "items": [{"q": "为什么 Cu⁺ 在水溶液中不稳定？", "a": "Cu⁺ 易歧化（稳定性 Cu(I) < Cu(II)）；有 CuI 等难溶物生成时稳定性提高"}, {"q": "ZnO 的酸碱性？", "a": "两性氧化物，既溶于酸又溶于碱"}, {"q": "HgS 的溶度积数量级？", "a": "约 1.6×10⁻⁵²，极难溶"}]}]}};
+
+const DAY = ["周一","周二","周三","周四","周五","周六","周日"];
+const ROWS = [["08:00", "第1-2节", "09:35"], ["09:55", "第3-4节", "11:30"], ["13:30", "第5-6节", "15:05"], ["15:20", "第7-8节", "16:55"], ["17:10", "第9-10节", "18:45"], ["18:00", "晚间", "19:00"], ["19:30", "第11-12节", "21:05"], ["21:10", "第13节", "21:55"]];
+const MS_DAY = 86400000;
+const ROW_END = {};
+ROWS.forEach(r => { ROW_END[r[0]] = r[2] || null; });
+
+function parseDate(s){ const [y,m,d] = s.split("-").map(Number); return Date.UTC(y, m-1, d); }
+function msToWk(ms){
+  const d = new Date(ms);
+  const dow = (d.getUTCDay() + 6) % 7;           // 0 = 周一
+  const monday = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow);
+  return Math.floor((monday - W1) / (7 * MS_DAY)) + 1;
+}
+function mondayOfWk(wk){ return W1 + (wk - 1) * 7 * MS_DAY; }
+function fmtDate(ms){
+  const d = new Date(ms);
+  return (d.getUTCMonth() + 1) + "月" + d.getUTCDate() + "日";
+}
+function weeksMatch(spec, wk){
+  if(!spec) return true;
+  let w = String(spec).replace(/周/g, "").trim();
+  let parity = null;
+  if(w.endsWith("单")){ parity = "odd"; w = w.slice(0,-1); }
+  else if(w.endsWith("双")){ parity = "even"; w = w.slice(0,-1); }
+  let ok = false;
+  for(const raw of w.split(",")){
+    const p = raw.trim(); if(!p) continue;
+    if(p.includes("-")){
+      const [a,b] = p.split("-").map(Number);
+      if(!isNaN(a) && !isNaN(b) && a <= wk && wk <= b) ok = true;
+    } else if(Number(p) === wk) ok = true;
+  }
+  if(!ok) return false;
+  if(parity === "odd"  && wk % 2 === 0) return false;
+  if(parity === "even" && wk % 2 === 1) return false;
+  return true;
+}
+
+const W1 = parseDate(DATA.meta.week1_monday);
+const NOW = new Date();
+const TODAY = Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+const TODAY_WD = (new Date(TODAY).getUTCDay() + 6) % 7;  // 0=周一
+const CUR_WK = msToWk(TODAY);
+
+let viewWk = CUR_WK;
+
+/* ---------- 当天课程（按周次过滤） ---------- */
+function lessonsOf(wk, wd1){
+  const arr = (DATA.weekly[String(wd1)] || []).filter(c => weeksMatch(c.weeks, wk));
+  return arr.slice().sort((a,b) => a.start.localeCompare(b.start));
+}
+function shortLoc(l){
+  return (l || "").replace(/^【[^】]*】/, "").replace(/（待确认场地）/, " 场地待定") || "地点未标注";
+}
+
+/* ---------- 渲染表格 ---------- */
+function renderGrid(){
+  const g = document.getElementById("grid");
+  let h = '<div class="grow ghead"><div>时间</div>';
+  for(let i = 1; i <= 7; i++){
+    const isToday = (viewWk === CUR_WK && i - 1 === TODAY_WD);
+    h += `<div class="${isToday ? "today" : ""}">${DAY[i-1]}${isToday ? " · 今天" : ""}</div>`;
+  }
+  h += "</div>";
+
+  let total = 0;
+  const monMs = mondayOfWk(viewWk);
+  for(const [start, label] of ROWS){
+    h += '<div class="grow trow">';
+    h += `<div class="tlab"><b>${start}</b><span>${label}</span></div>`;
+    for(let wd = 1; wd <= 7; wd++){
+      const isToday = (viewWk === CUR_WK && wd - 1 === TODAY_WD);
+      const items = lessonsOf(viewWk, wd).filter(c => c.start === start);
+      const evs = eventsOnDate(monMs + (wd - 1) * MS_DAY).filter(e => e.start && findRow(e.start) === start);
+      h += `<div class="cell ${isToday ? "today" : ""}">`;
+      for(const e of evs) h += evBlock(e);
+      for(const c of items){
+        total++;
+        h += block(c);
+      }
+      h += "</div>";
+    }
+    h += "</div>";
+  }
+  // 兜底：开始时间不在 ROWS 里的课
+  const orphans = [];
+  for(let wd = 1; wd <= 7; wd++){
+    for(const c of lessonsOf(viewWk, wd)){
+      if(!ROWS.some(r => r[0] === c.start)) orphans.push([wd, c]);
+    }
+  }
+  if(orphans.length){
+    h += '<div class="grow trow"><div class="tlab"><b>其他</b><span>非标准时段</span></div>';
+    for(let wd = 1; wd <= 7; wd++){
+      h += '<div class="cell">';
+      for(const [w, c] of orphans.filter(o => o[0] === wd)){ total++; h += block(c); }
+      h += "</div>";
+    }
+    h += "</div>";
+  }
+
+  const anyLesson = total > 0;
+  g.innerHTML = h;
+  document.getElementById("cnt-v").innerHTML = anyLesson
+    ? `${total}<small>节</small>`
+    : `0<small>节 · 本周没课</small>`;
+  renderMobile(total);
+}
+
+function block(c, extra){
+  const cls = ["cc", c.priority || "low", extra || ""].join(" ").trim();
+  const n = c.name.length;
+  const nmCls = n > 13 ? "nm xlong" : (n > 9 ? "nm long" : "nm");
+  const hasMat = (MAT.courses && MAT.courses[c.name]) ? '<span class="more">资料</span>' : "";
+  const tip = `${c.teacher || ""}｜${c.weeks || "每周"}周｜${c.location || ""}`;
+  return `<div class="${cls}" role="button" tabindex="0"
+    data-kind="course" data-name="${esc(c.name)}" data-start="${c.start}" title="${esc(tip)}">
+    <span class="${nmCls}">${c.name}${hasMat}</span>
+    <span class="tm">${c.start}–${c.end}</span>
+    <span class="loc">${shortLoc(c.location)}</span>
+  </div>`;
+}
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* 事件按开始时间落到哪一行：落在 [行开始, 行结束) 内就对号入座 */
+function findRow(t){
+  const hm = s => { const [a,b] = s.split(":").map(Number); return a*60 + b; };
+  const v = hm(t);
+  for(const r of ROWS){
+    const s = hm(r[0]);
+    const e = r[2] ? hm(r[2]) : s + 95;
+    if(v >= s && v < e) return r[0];
+  }
+  // 空档时间（如午休 12:00）：落到下一个时段行，避免事件块和上一行的课程块叠在一起
+  for(const r of ROWS){
+    if(hm(r[0]) >= v) return r[0];
+  }
+  return ROWS[ROWS.length - 1][0];
+}
+
+function eventsOnDate(ms){
+  const d = new Date(ms);
+  const key = d.getUTCFullYear() + "-" + String(d.getUTCMonth()+1).padStart(2,"0") + "-" + String(d.getUTCDate()).padStart(2,"0");
+  return (DATA.events || [])
+    .map((e, i) => ({ ...e, __idx: i }))
+    .filter(e => e.date === key);
+}
+
+function evBlock(e){
+  // 事件落在它开始的那一格；跨时段时在块内标注「跨 N 节」，避免误以为只占一节
+  const iA = ROWS.findIndex(r => r[0] === findRow(e.start));
+  const iB = e.end ? ROWS.findIndex(r => r[0] === findRow(e.end)) : iA;
+  const span = (iB >= iA ? iB - iA : 0) + 1;
+  const spanTag = span > 1 ? `<span class="span">跨 ${span} 节</span>` : "";
+  return `<div class="cc ev" role="button" tabindex="0" data-kind="event" data-idx="${e.__idx}"
+    title="${esc(e.name)}｜${esc(e.start || "")}${e.end ? "–" + e.end : ""}｜${esc(e.location || "")}">
+    <span class="nm">${esc(e.name)}</span>
+    <span class="tm">${e.start || ""}${e.end ? "–" + e.end : ""}${spanTag}</span>
+  </div>`;
+}
+
+function renderMobile(total){
+  const m = document.getElementById("mobile");
+  const monMs = mondayOfWk(viewWk);
+  let h = "";
+  for(let wd = 1; wd <= 7; wd++){
+    const items = lessonsOf(viewWk, wd);
+    const evs = eventsOnDate(monMs + (wd - 1) * MS_DAY);
+    if(!items.length && !evs.length) continue;
+    const isToday = (viewWk === CUR_WK && wd - 1 === TODAY_WD);
+    h += `<div class="mday"><h3>${DAY[wd-1]}${isToday ? " · 今天" : ""}<span>${items.length + evs.length} 项</span></h3>`;
+    for(const e of evs){
+      h += `<div class="cc ev" role="button" tabindex="0" data-kind="event" data-idx="${e.__idx}">
+        <span class="nm">${esc(e.name)}</span>
+        <span class="tm">${e.start || ""}${e.end ? "–" + e.end : ""}　${esc(shortLoc(e.location))}</span>
+      </div>`;
+    }
+    for(const c of items) h += block(c);
+    h += "</div>";
+  }
+  m.innerHTML = h || '<div class="empty-note">本周没有排课</div>';
+}
+
+/* ---------- 一周标签 ---------- */
+function renderWeekLabel(){
+  const mon = mondayOfWk(viewWk), sun = mon + 6 * MS_DAY;
+  document.getElementById("wlabel").innerHTML =
+    `第 ${viewWk} 周<span>${fmtDate(mon)} – ${fmtDate(sun)}${viewWk === CUR_WK ? "　本周" : ""}</span>`;
+  document.getElementById("prev").disabled = false;
+  document.getElementById("next").disabled = false;
+}
+
+/* ---------- 下一节课 ---------- */
+function renderNext(){
+  const el = document.getElementById("next-v");
+  const nowMin = NOW.getHours() * 60 + NOW.getMinutes();
+  const hm = s => { const [a,b] = s.split(":").map(Number); return a*60+b; };
+  for(let d = 0; d < 8; d++){
+    const ms = TODAY + d * MS_DAY;
+    const wk = msToWk(ms);
+    const wd = (new Date(ms).getUTCDay() + 6) % 7 + 1;
+    for(const c of lessonsOf(wk, wd)){
+      if(d === 0 && hm(c.end) <= nowMin) continue;
+      const when = d === 0 ? "今天" : (d === 1 ? "明天" : DAY[wd-1]);
+      const isNow = (d === 0 && hm(c.start) <= nowMin);
+      el.innerHTML = isNow
+        ? `进行中<small>${c.name} · ${shortLoc(c.location)}</small>`
+        : `${when} ${c.start}<small>${c.name} · ${shortLoc(c.location)}</small>`;
+      return;
+    }
+  }
+  el.textContent = "—";
+}
+
+/* ---------- 关键事项倒计时 ---------- */
+function renderEvents(){
+  const box = document.getElementById("events");
+  if(!DATA.events || !DATA.events.length){
+    box.innerHTML = '<p class="rule">没有登记的一次性事件。</p>';
+  } else {
+    // 未来/今天的排前面（按日期升序），已经过去的沉到后面（最近过去的在前）
+    const evs = [...DATA.events].sort((a, b) => {
+      const da = parseDate(a.date), db = parseDate(b.date);
+      const pa = da < TODAY, pb = db < TODAY;
+      if(pa !== pb) return pa ? 1 : -1;
+      return pa ? (db - da) : (da - db);
+    });
+    let passedShown = false;
+    box.innerHTML = evs.map(e => {
+      const ms = parseDate(e.date);
+      const d = Math.round((ms - TODAY) / MS_DAY);
+      const left = d > 0 ? `${d}<small>天后</small>` : (d === 0 ? `今天` : `已过`);
+      let head = "";
+      if(ms < TODAY && !passedShown){
+        passedShown = true;
+        head = `<p class="rule" style="margin-top:14px">已经过去（${evs.filter(x => parseDate(x.date) < TODAY).length} 项，按时间倒序）</p>`;
+      }
+      return head + `<div class="ev"${ms < TODAY ? ' style="opacity:.55"' : ''}>
+        <div class="days">${left}</div>
+        <div class="body"><b>${e.name}</b>
+          ${e.date} ${e.start || ""}${e.end ? "–" + e.end : ""}<br>
+          ${e.location || ""}
+          ${e.note ? `<em>${e.note}</em>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+  }
+  const cet = (DATA.events || []).find(e => e.name.includes("四级"));
+  if(cet){
+    const d = Math.round((parseDate(cet.date) - TODAY) / MS_DAY);
+    const el = document.getElementById("stat-cet");
+    document.getElementById("cet-v").innerHTML = d > 0 ? `${d}<small>天</small>`
+      : (d === 0 ? `今天 09:00` : `已结束`);
+    if(d >= 0 && d <= 7) el.classList.add("urgent");
+  } else {
+    document.getElementById("stat-cet").style.display = "none";
+  }
+}
+
+/* ---------- 抽屉：课程详情 + 资料 ---------- */
+function materialHtml(m){
+  const pts = (m.points || []).map(p => `<li>${esc(p)}</li>`).join("");
+  const items = m.items || [];
+  let quiz = "";
+  if(items.length){
+    const rows = items.map((it, i) => {
+      if(it.cn){
+        return `<div class="qi long" data-i="${i}">
+          <div class="q">${esc(it.q)}</div>
+          <div class="a">${esc(it.cn)}<br><em>${esc(it.a)}</em></div>
+        </div>`;
+      }
+      const u = it.unit ? `<span class="unit">${it.unit.replace("Unit ", "U")}</span>` : "";
+      return `<div class="qi" data-i="${i}">
+        <span class="q">${esc(it.q)}</span>
+        <span class="a">${esc(it.a)}</span>${u}
+      </div>`;
+    }).join("");
+    quiz = `<details class="dquiz">
+      <summary>自测 · ${items.length} 条（点一条揭晓答案）</summary>
+      <p class="qhint">答案默认模糊。点某一条显示，再点收起；也可以整组显示。</p>
+      <div class="qbar"><button data-act="all">全部显示</button><button data-act="none">全部模糊</button></div>
+      <div class="qgrid">${rows}</div>
+    </details>`;
+  }
+  return `<div class="mat">
+    <div class="mt"><b>${esc(m.title)}</b>
+      <div class="tags">${(m.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
+    </div>
+    <p class="ms">${esc(m.summary || "")}</p>
+    ${pts ? `<details class="dpoints"><summary>复习要点 · ${(m.points || []).length} 条</summary><ol>${pts}</ol></details>` : ""}
+    ${quiz}
+    <a class="mfile" href="${encodeURI(m.file)}" target="_blank" rel="noopener">打开原文 · ${esc((m.file.split(".").pop() || "").toUpperCase())}</a>
+  </div>`;
+}
+
+function openDrawer(title, sub, bodyHtml){
+  document.getElementById("drawer-title").innerHTML = esc(title) + (sub ? `<span class="sub2">${esc(sub)}</span>` : "");
+  document.getElementById("drawer-body").innerHTML = bodyHtml;
+  document.getElementById("drawer").classList.add("on");
+  document.getElementById("drawer").setAttribute("aria-hidden", "false");
+  document.getElementById("scrim").classList.add("on");
+  document.getElementById("drawer-body").scrollTop = 0;
+}
+function closeDrawer(){
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("drawer").setAttribute("aria-hidden", "true");
+  document.getElementById("scrim").classList.remove("on");
+}
+
+function openCourse(name, start){
+  const variants = [];
+  for(const d of Object.keys(DATA.weekly)){
+    for(const c of DATA.weekly[d]){
+      if(c.name === name && c.start === start) variants.push(Object.assign({}, c, { __wd: +d }));
+    }
+  }
+  if(!variants.length) return;
+  const v = variants[0];
+  const prioText = ({high:"重点", mid:"次重点", low:"一般"})[v.priority] || "一般";
+  const sched = variants.map(x => `${x.weeks || "每周"}周 · ${x.teacher || "—"}`).join("<br>");
+  const kv = `<div class="kv">
+      <div><span>时间</span><b>${v.start}–${v.end}</b></div>
+      <div><span>星期</span><b>${DAY[v.__wd - 1]}</b></div>
+      <div class="wide"><span>地点</span><b>${esc(shortLoc(v.location))}</b></div>
+      <div class="wide"><span>周次 · 教师</span><b>${sched}</b></div>
+      <div><span>优先级</span><b>${prioText}</b></div>
+      <div><span>备注</span><b>${esc(v.note || "—")}</b></div>
+    </div>`;
+
+  const list = (MAT.courses || {})[name] || [];
+  let matHtml = "";
+  if(list.length){
+    matHtml = `<div class="sec"><h3>课程资料 <em>${list.length} 份</em></h3>
+      ${list.map(materialHtml).join("")}</div>`;
+  } else {
+    matHtml = `<div class="sec"><h3>课程资料</h3>
+      <p class="rule" style="font-size:11.5px;color:var(--ink-3)">还没有资料。把 PDF / Word / PPT 发给我，我提炼要点后加到这里。</p></div>`;
+  }
+  openDrawer(v.name, `${DAY[v.__wd - 1]} ${v.start}–${v.end}`, kv + matHtml);
+}
+
+function openEvent(idx){
+  const e = (DATA.events || [])[idx];
+  if(!e) return;
+  const d = Math.round((parseDate(e.date) - TODAY) / MS_DAY);
+  const left = d > 0 ? `还有 ${d} 天` : (d === 0 ? "就是今天" : `已过 ${-d} 天`);
+  const remind = [];
+  if((e.remind_days_before || []).length) remind.push("提前 " + e.remind_days_before.join(" 天 / ") + " 天");
+  if(e.remind_on_day_at) remind.push("当天 " + e.remind_on_day_at);
+  if(e.start) remind.push("开始前 10 分钟");
+  const kv = `<div class="kv">
+      <div><span>日期</span><b>${e.date}（${left}）</b></div>
+      <div><span>时间</span><b>${e.start || "—"}${e.end ? "–" + e.end : ""}</b></div>
+      <div class="wide"><span>地点</span><b>${esc(e.location || "待确认")}</b></div>
+      <div class="wide"><span>提醒</span><b>${remind.join("、") || "—"}</b></div>
+    </div>`;
+  const note = e.note ? `<div class="sec"><h3>注意事项</h3><p class="ms">${esc(e.note)}</p></div>` : "";
+  openDrawer(e.name, `${e.date} ${e.start || ""}`, kv + note);
+}
+
+/* ---------- 资料库（侧栏） ---------- */
+let libTag = null;
+function renderLib(){
+  const courses = MAT.courses || {};
+  const chips = document.getElementById("chips");
+  const tags = {};
+  Object.values(courses).forEach(list => list.forEach(m => (m.tags || []).forEach(t => { tags[t] = (tags[t] || 0) + 1; })));
+  const tagKeys = Object.keys(tags);
+  chips.innerHTML = tagKeys.length
+    ? `<button class="chip ${libTag ? "" : "on"}" data-tag="">全部</button>` +
+      tagKeys.map(t => `<button class="chip ${libTag === t ? "on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
+    : "";
+  chips.onclick = ev => {
+    const b = ev.target.closest("[data-tag]");
+    if(!b) return;
+    libTag = b.dataset.tag || null;
+    renderLib();
+  };
+
+  const rows = [];
+  Object.keys(courses).forEach(course => {
+    const list = courses[course].filter(m => !libTag || (m.tags || []).includes(libTag));
+    if(!list.length) return;
+    list.forEach((m, i) => {
+      rows.push(`<div class="libitem" data-course="${esc(course)}">
+        <b>${i === 0 ? esc(course) : ""}<span style="font-weight:400;color:var(--ink-3)"> · ${esc(m.title)}</span></b>
+        <span>${(m.items || []).length || (m.points || []).length} 条</span>
+      </div>`);
+    });
+  });
+  document.getElementById("matlist").innerHTML = rows.length
+    ? rows.join("")
+    : '<p class="rule" style="font-size:11.5px">还没有登记资料。</p>';
+  document.getElementById("matlist").onclick = ev => {
+    const el = ev.target.closest("[data-course]");
+    if(!el) return;
+    const course = el.dataset.course;
+    // 找到这门课在课表里的第一个上课时段，用它打开抽屉
+    for(const d of Object.keys(DATA.weekly)){
+      const c = (DATA.weekly[d] || []).find(x => x.name === course);
+      if(c){ openCourse(c.name, c.start); return; }
+    }
+  };
+}
+
+/* ---------- 点击委托 ---------- */
+function bindClicks(){
+  const handler = ev => {
+    const el = ev.target.closest("[data-kind]");
+    if(!el) return;
+    if(el.dataset.kind === "course") openCourse(el.dataset.name, el.dataset.start);
+    else if(el.dataset.kind === "event") openEvent(+el.dataset.idx);
+  };
+  ["grid", "mobile"].forEach(id => {
+    const node = document.getElementById(id);
+    if(node) node.addEventListener("click", handler);
+  });
+  document.addEventListener("keydown", ev => {
+    if(ev.key === "Enter" && document.activeElement && document.activeElement.dataset.kind){
+      document.activeElement.click();
+    }
+  });
+
+  document.getElementById("scrim").onclick = closeDrawer;
+  document.getElementById("drawer-close").onclick = closeDrawer;
+
+  document.getElementById("drawer-body").addEventListener("click", ev => {
+    const qi = ev.target.closest(".qi");
+    if(qi){ qi.classList.toggle("on"); return; }
+    const btn = ev.target.closest("[data-act]");
+    if(btn){
+      const grid = btn.closest("details").querySelector(".qgrid");
+      const on = btn.dataset.act === "all";
+      grid.querySelectorAll(".qi").forEach(n => n.classList.toggle("on", on));
+    }
+  });
+}
+
+/* ---------- 侧栏 ---------- */
+function renderAside(){
+  const names = { high: "重点", mid: "次重点", low: "一般" };
+  const order = ["high", "mid", "low"];
+  const seen = new Set();
+  let h = "";
+  for(const lv of order){
+    for(const n of (DATA.priority[lv] || [])){
+      if(seen.has(n)) continue;
+      seen.add(n);
+      h += `<li class="${lv}"><i></i><b>${n}</b></li>`;
+    }
+  }
+  document.getElementById("prio").innerHTML = h;
+  document.getElementById("notime").innerHTML = (DATA.no_time_courses || [])
+    .map(s => {
+      const m = s.match(/^(.*?)(\d.*)?$/);
+      return `<li><span style="color:var(--ink-2)">${s.replace(/(\d.*)$/, "")}</span><span>${(s.match(/(\d.*)$/) || [""])[0]}</span></li>`;
+    }).join("");
+  const m = DATA.meta;
+  document.getElementById("rule").innerHTML =
+    `每节课开始前 <b>${m.remind_before_min} 分钟</b>推送到微信；下课后推送当日剩余日程。<br>
+     提醒时段 <b>${m.day_start}–${m.day_end}</b>，无事项时不发消息。<br>
+     一次性事件：考前 <b>3 天 / 1 天 / 当天 ${(DATA.events[0] && DATA.events[0].remind_on_day_at) || "07:30"}</b> 各提醒一次。`;
+  document.getElementById("w1").textContent = m.week1_monday;
+  const uniq = new Set();
+  Object.values(DATA.weekly).forEach(arr => arr.forEach(c => uniq.add(c.name)));
+  document.getElementById("total").textContent = uniq.size;
+  document.getElementById("gen").textContent = `数据源 ${m.source}　·　导入 ${m.imported_at}　·　换学期需同时更新周次基准`;
+  renderLib();
+}
+
+/* ---------- 交互 ---------- */
+document.getElementById("prev").onclick = () => { viewWk--; refresh(); };
+document.getElementById("next").onclick = () => { viewWk++; refresh(); };
+document.getElementById("jump").onclick = () => { viewWk = CUR_WK; refresh(); };
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeDrawer();
+  if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key === "ArrowLeft" && !document.getElementById("drawer").classList.contains("on")){ viewWk--; refresh(); }
+  if(e.key === "ArrowRight" && !document.getElementById("drawer").classList.contains("on")){ viewWk++; refresh(); }
+});
+
+function refresh(){
+  renderWeekLabel();
+  renderGrid();
+}
+
+bindClicks();
+renderEvents();
+renderAside();
+renderNext();
+refresh();
+
+/* 深链：#c=课程名&s=08:00 直接打开课程抽屉；#e=事件序号 打开事件。
+   只用 URLSearchParams 解析，避免手写解析出错。 */
+function applyHash(){
+  const h = location.hash.slice(1);
+  if(!h) return;
+  const p = new URLSearchParams(h);
+  if(p.get("c")){
+    const c = p.get("c"), s = p.get("s") || "";
+    let hit = null;
+    for(const d of Object.keys(DATA.weekly)){
+      hit = (DATA.weekly[d] || []).find(x => x.name === c && (!s || x.start === s));
+      if(hit) break;
+    }
+    if(hit) openCourse(hit.name, hit.start);
+  } else if(p.get("e") !== null && p.get("e") !== ""){
+    openEvent(+p.get("e"));
+  }
+}
+window.addEventListener("hashchange", applyHash);
+applyHash();
+</script>
+</body>
+</html>
